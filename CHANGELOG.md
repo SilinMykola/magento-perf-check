@@ -6,6 +6,10 @@ A rule added to or removed from the default set, or a changed default severity, 
 
 ## [Unreleased]
 
+### Changed
+
+- X-EVT-03 reports an observer on a per-block render event as `info` instead of `warning` when its class is in the module that declares it and its `execute()` checks first which element or block it got: an `if` that compares `getElementName()` or `getNameInLayout()` with a string, passes it to `in_array()` with a literal list, or checks the block with `instanceof` of a class that not every block is, and either wraps all the work or returns at once for the other elements. Every other element then costs one call and one comparison. Only statements that read the event, a getter of the observer or the block's name into variables may come before that check; an observer that reads configuration, calls a service or loads data first, one that returns the result of work, one with an `else` branch, one declared with `shared="false"` and one whose class is in another module stay `warning`. The message is unchanged, so baselines keep matching. On the calibration corpus and eight private stores this lowers 4 of 14 findings to `info`, 2 in the extended corpus (Dotdigital, Tweakwise) and 2 in one private store; no finding is added or removed. **This can change a CI result.** `nikic/php-parser` (`^4.18 || ^5.0`) is now a dependency: this check reads PHP outside PHPStan.
+
 ### Fixed
 
 - X-DB-01 compares table names in any case, as MySQL on macOS and Windows does: a table that one module declares as `acme_log` without a primary key and another as `Acme_Log` with one is no longer reported. On the calibration corpus and eight private stores nothing changes.
