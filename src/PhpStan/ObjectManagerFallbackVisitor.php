@@ -207,13 +207,16 @@ final class ObjectManagerFallbackVisitor extends NodeVisitorAbstract
             return $this->isDependency($value, []) ? $value : null;
         }
         $first = $work[0];
-        if ($value instanceof Expr\MethodCall && $value->var instanceof Expr\Variable && is_string($value->var->name)
+        $receiver = $value instanceof Expr\MethodCall && $value->var instanceof Expr\Variable && is_string($value->var->name)
+            ? $value->var->name
+            : null;
+        if ($value instanceof Expr\MethodCall && $receiver !== null
             && $first instanceof Stmt\Expression && $first->expr instanceof Expr\Assign
-            && $first->expr->var instanceof Expr\Variable && $first->expr->var->name === $value->var->name
+            && $first->expr->var instanceof Expr\Variable && $first->expr->var->name === $receiver
             && $this->looksLikeGetInstance($first->expr->expr)
             && $value->name instanceof Node\Identifier && in_array($value->name->toLowerString(), ['get', 'create'], true)
             // Closures count too: one that captures the object manager can ask it for more later.
-            && count((new NodeFinder())->find($method, static fn (Node $node): bool => $node instanceof Expr\Variable && $node->name === $value->var->name)) === 2
+            && count((new NodeFinder())->find($method, static fn (Node $node): bool => $node instanceof Expr\Variable && $node->name === $receiver)) === 2
         ) {
             return new Expr\MethodCall($first->expr->expr, $value->name, $value->args);
         }
