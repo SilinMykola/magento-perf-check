@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<config>
+    <event name="core_layout_render_element">
+        <observer name="acme_frontend_guarded" instance="Acme\Rules\Observer\GuardedElement"/>
+        <observer name="acme_frontend_unshared" instance="Acme\Rules\Observer\GuardedElement" shared="false"/>
+    </event>
+</config>

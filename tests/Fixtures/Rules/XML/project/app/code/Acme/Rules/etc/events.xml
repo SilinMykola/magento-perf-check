@@ -37,4 +37,18 @@
     <event name="adminhtml_cache_flush_all">
         <observer name="acme_cache_flush" instance="Acme\Rules\Observer\CacheFlush"/>
     </event>
+    <event name="core_layout_render_element">
+        <observer name="acme_guarded_element" instance="Acme\Rules\Observer\GuardedElement"/>
+        <observer name="acme_guarded_list" instance="\Acme\Rules\Observer\GuardedList"/>
+        <observer name="acme_config_first" instance="Acme\Rules\Observer\ConfigFirst"/>
+        <observer name="acme_work_first" instance="Acme\Rules\Observer\WorkFirst"/>
+        <observer name="acme_else_branch" instance="Acme\Rules\Observer\ElseBranch"/>
+        <observer name="acme_other_module" instance="Acme\Other\Observer\GuardedElement"/>
+        <observer name="acme_work_after" instance="Acme\Rules\Observer\WorkAfter"/>
+        <observer name="acme_loads_first" instance="Acme\Rules\Observer\LoadsFirst"/>
+    </event>
+    <event name="view_block_abstract_to_html_before">
+        <observer name="acme_guarded_block" instance="Acme\Rules\Observer\GuardedBlock"/>
+        <observer name="acme_no_return" instance="Acme\Rules\Observer\NoReturn"/>
+    </event>
 </config>

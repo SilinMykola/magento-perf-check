@@ -8,6 +8,7 @@ use DOMDocument;
 use DOMElement;
 use Silin\MagentoPerfCheck\Report\Finding;
 use Silin\MagentoPerfCheck\Rule\Severity;
+use Silin\MagentoPerfCheck\Xml\RenderObserverGuard;
 use Silin\MagentoPerfCheck\Xml\XmlFile;
 use Silin\MagentoPerfCheck\Xml\XmlRule;
 use Silin\MagentoPerfCheck\Xml\XPath;
@@ -37,12 +38,14 @@ final class ObserverEventRule implements XmlRule
      * @param callable(string): ?string $explain message for an event, or null when the event is not reported
      * @param list<string> $exemptModules modules whose observers are not reported
      * @param list<string> $exemptClassPrefixes observer classes (prefixes) that are not reported
+     * @param bool $infoWhenGuarded report as info an observer whose execute() first checks which element it got
      */
     private function __construct(
         private readonly string $id,
         private $explain,
         private readonly array $exemptModules = [],
         private readonly array $exemptClassPrefixes = [],
+        private readonly bool $infoWhenGuarded = false,
     ) {
     }
 
@@ -81,6 +84,8 @@ final class ObserverEventRule implements XmlRule
                 ? 'runs for every block or layout element rendered, hundreds of times per page'
                 : null,
             ['Magento_PageCache'],
+            [],
+            true,
         );
     }
 
@@ -107,7 +112,10 @@ final class ObserverEventRule implements XmlRule
             }
             $findings[] = new Finding(
                 $this->id,
-                Severity::Warning,
+                // shared="false" creates the observer for every element, before execute() runs.
+                $this->infoWhenGuarded && $observer->getAttribute('shared') !== 'false' && $this->isGuarded($file, $observer->getAttribute('instance'))
+                    ? Severity::Info
+                    : Severity::Warning,
                 $file->relativePath,
                 $observer->getLineNo(),
                 sprintf(
@@ -122,6 +130,29 @@ final class ObserverEventRule implements XmlRule
         }
 
         return $findings;
+    }
+
+    /**
+     * Reads the observer class only when it is in the module that declares the observer:
+     * <module>/<path of the class below the module namespace>.php.
+     */
+    private function isGuarded(XmlFile $file, string $instance): bool
+    {
+        if ($file->module === null) {
+            return false;
+        }
+        $namespace = str_replace('_', '\\', $file->module) . '\\';
+        $instance = ltrim($instance, '\\');
+        if (!str_starts_with($instance, $namespace)) {
+            return false;
+        }
+        // etc/events.xml or etc/<area>/events.xml, as FileDiscovery reads it.
+        $moduleDir = dirname($file->absolutePath, $file->area === 'global' ? 2 : 3);
+
+        return RenderObserverGuard::checksElementFirst(
+            $moduleDir . '/' . str_replace('\\', '/', substr($instance, strlen($namespace))) . '.php',
+            $instance,
+        );
     }
 
     private function isExemptClass(string $instance): bool

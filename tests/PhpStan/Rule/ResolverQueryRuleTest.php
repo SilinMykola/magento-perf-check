@@ -26,12 +26,7 @@ final class ResolverQueryRuleTest extends RuleTestCase
 
     public function testFixture(): void
     {
-        $message = static fn (string $query, string $field): string => sprintf(
-            '[X-GQL-02] %s runs a query in the resolver of %s, a field on a type returned inside a list: one query per list element. '
-            . 'Implement BatchResolverInterface, or collect the ids and load them once in a deferred value.',
-            $query,
-            $field,
-        );
+        $message = $this->message(...);
         $brand = 'ProductInterface.brand';
 
         $this->analyse([__DIR__ . '/../Fixtures/resolver-query.php'], [
@@ -50,5 +45,73 @@ final class ResolverQueryRuleTest extends RuleTestCase
             [$message('Magento\Quote\Api\CartRepositoryInterface::get()', 'ProductInterface.brand_cart'), 241],
             [$message('Magento\Quote\Api\CartRepositoryInterface::get()', 'ProductInterface.brand_cart'), 242],
         ]);
+    }
+
+    public function testQueriesOfResolversThatCallOtherClasses(): void
+    {
+        // Only queries in the resolver classes; ResolverCallQueryRule reports the calls into readers.
+        $this->analyse([__DIR__ . '/../Fixtures/resolver-call-query.php'], [
+            [$this->message('Magento\Framework\DB\Adapter\AdapterInterface::fetchOne()', 'ProductInterface.via_own_method'), 184],
+            [$this->message('Acme\Promo\Reader\LocalRepository::getById()', 'ProductInterface.via_local_repository'), 210],
+            [$this->message('Magento\Framework\DB\Adapter\AdapterInterface::fetchOne()', 'ProductInterface.direct_note'), 296],
+        ]);
+    }
+
+    public function testHttpRequestsOfEachClient(): void
+    {
+        // setHeaders(), getBody() and the asynchronous calls send nothing that blocks the element.
+        $this->analyse([__DIR__ . '/../Fixtures/resolver-http-request.php'], [
+            [$this->request('Magento\\Framework\\HTTP\\Client\\Curl::get()'), 33],
+            [$this->request('Magento\\Framework\\HTTP\\Client\\Curl::post()'), 34],
+            [$this->request('Laminas\\Http\\Client::send()'), 36],
+            [$this->request('Laminas\\Http\\Client::dispatch()'), 37],
+            [$this->request('GuzzleHttp\\ClientInterface::send()'), 38],
+            [$this->request('GuzzleHttp\\ClientInterface::request()'), 39],
+            [$this->request('GuzzleHttp\\Client::get()'), 41],
+            [$this->request('GuzzleHttp\\Client::post()'), 42],
+            [$this->request('GuzzleHttp\\Client::head()'), 43],
+            [$this->request('GuzzleHttp\\Client::put()'), 44],
+            [$this->request('GuzzleHttp\\Client::patch()'), 45],
+            [$this->request('GuzzleHttp\\Client::delete()'), 46],
+            [$this->request('Psr\\Http\\Client\\ClientInterface::sendRequest()'), 48],
+            [$this->request('Magento\\Framework\\HTTP\\Adapter\\Curl::read()'), 49],
+            [$this->request('Magento\\Framework\\HTTP\\Adapter\\Curl::multiRequest()'), 50],
+            [$this->request('Acme\\Promo\\Api\\WrappedCurl::get()', 'http_wrapped'), 88],
+        ]);
+    }
+
+    public function testQueriesAfterReturningTheValueTheParentFilled(): void
+    {
+        $fetchOne = 'Magento\Framework\DB\Adapter\AdapterInterface::fetchOne()';
+
+        $this->analyse([__DIR__ . '/../Fixtures/resolver-prefilled-value.php'], [
+            [$this->message($fetchOne, 'ProductInterface.prefilled_children'), 23],
+            [$this->message($fetchOne, 'ProductInterface.prefilled_other'), 61],
+            [$this->message($fetchOne, 'ProductInterface.prefilled_returns_null'), 77],
+            [$this->message($fetchOne, 'ProductInterface.prefilled_tests_other'), 93],
+            [$this->message($fetchOne, 'ProductInterface.prefilled_other_method'), 109],
+            [$this->message($fetchOne, 'ProductInterface.prefilled_in_args'), 125],
+            [$this->message($fetchOne, 'ProductInterface.prefilled_with_other_check'), 171],
+        ]);
+    }
+
+    private function request(string $call, string $field = 'http_each'): string
+    {
+        return sprintf(
+            '[X-GQL-02] %s makes an HTTP request in the resolver of ProductInterface.%s, a field on a type returned inside a list: one request per list element. '
+            . 'Implement BatchResolverInterface, or collect the ids and load them once in a deferred value.',
+            $call,
+            $field,
+        );
+    }
+
+    private function message(string $query, string $field): string
+    {
+        return sprintf(
+            '[X-GQL-02] %s runs a query in the resolver of %s, a field on a type returned inside a list: one query per list element. '
+            . 'Implement BatchResolverInterface, or collect the ids and load them once in a deferred value.',
+            $query,
+            $field,
+        );
     }
 }

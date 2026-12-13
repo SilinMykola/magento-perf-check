@@ -1,0 +1,6 @@
+- [x] Fixtures: observers that check the element name or the block class first, both shapes, are reported as `info`; tests fail before the change
+- [x] Fixtures: an observer that checks configuration first, one that does work before its check, one with an `else`, and one whose class is in another module stay `warning`
+- [x] Add nikic/php-parser to require; the XML analyzer runs outside PHPStan
+- [x] ObserverEventRule: read the observer class of X-EVT-03 findings and lower the severity of guarded observers
+- [x] Measure on the corpus and the private stores, check each changed finding
+- [x] Rule page and changelog

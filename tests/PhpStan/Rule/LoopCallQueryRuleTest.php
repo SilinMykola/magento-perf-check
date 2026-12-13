@@ -35,6 +35,16 @@ final class LoopCallQueryRuleTest extends RuleTestCase
         return [__DIR__ . '/../../../extension.neon'];
     }
 
+    public function testAdapterFetchInCalledMethodIsLeftToResolverRule(): void
+    {
+        $this->analyse([__DIR__ . '/../Fixtures/loop-call-query-adapter.php'], []);
+    }
+
+    public function testHttpRequestInCalledMethodIsLeftToResolverRule(): void
+    {
+        $this->analyse([__DIR__ . '/../Fixtures/resolver-http-request.php'], []);
+    }
+
     public function testMethodsThatQueryCalledInLoops(): void
     {
         $this->analyse([__DIR__ . '/../Fixtures/loop-call-query.php', __DIR__ . '/../Fixtures/loop-call-query-trait.php'], [
@@ -75,6 +85,22 @@ final class LoopCallQueryRuleTest extends RuleTestCase
             [self::message('CachedReader::name', 'Magento\\Catalog\\Api\\ProductRepositoryInterface::getById()', 94), 216],
             [self::message('CachedReader::name', 'Magento\\Catalog\\Api\\ProductRepositoryInterface::getById()', 94), 217],
             [self::message('CachedReader::name', 'Magento\\Catalog\\Api\\ProductRepositoryInterface::getById()', 94), 218],
+        ]);
+    }
+
+    public function testFallbackQueriesAreNotCounted(): void
+    {
+        $this->analyse([__DIR__ . '/../Fixtures/loop-call-query-fallback.php'], [
+            [self::message('FallbackReader::loadedFirst', 'Magento\\Catalog\\Model\\Product::load()', 60, 'loop-call-query-fallback.php'), 30],
+            [self::message('FallbackReader::fetchedFirst', 'Magento\\Catalog\\Api\\ProductRepositoryInterface::getById()', 65, 'loop-call-query-fallback.php'), 31],
+            [self::message('FallbackReader::byId', 'Magento\\Catalog\\Model\\Product::load()', 70, 'loop-call-query-fallback.php'), 33],
+            // The fallback after a property that the class never fills runs on every call.
+            [self::message('PropertyFallbackReader::name', 'Magento\\Catalog\\Api\\ProductRepositoryInterface::getById()', 216, 'loop-call-query-fallback.php'), 150],
+            [self::message('PropertyFallbackReader::fromSeen', 'Magento\\Catalog\\Api\\ProductRepositoryInterface::getById()', 221, 'loop-call-query-fallback.php'), 151],
+            [self::message('PropertyFallbackReader::parentId', 'Magento\\Catalog\\Api\\ProductRepositoryInterface::getById()', 226, 'loop-call-query-fallback.php'), 152],
+            [self::message('PropertyFallbackReader::fromLoaded', 'Magento\\Catalog\\Api\\ProductRepositoryInterface::getById()', 211, 'loop-call-query-fallback.php'), 153],
+            // ... and read through the class name.
+            [self::message('CountedFallbackReader::fromNamed', 'Magento\\Catalog\\Api\\ProductRepositoryInterface::getById()', 341, 'loop-call-query-fallback.php'), 308],
         ]);
     }
 

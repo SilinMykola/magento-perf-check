@@ -14,6 +14,12 @@ Instructions for anyone changing this repository, people and coding agents alike
 - Never invent facts, versions or links. If something is unverified, say so in the ADR or the pull request.
 - A rule added to or removed from the default set, or a changed default severity, goes into `CHANGELOG.md`: it can change a user's CI result.
 
+## Performance claims
+- A performance statement in `CHANGELOG.md`, the README or `docs/rules/` gives a measured number before and after, with units, both measured under the same test conditions, and states them: Magento version, data size, environment.
+- It says where the result applies and any trade-off the measurement found.
+- No measurement, no number: describe the change without one. An estimate counts as no measurement.
+- A count of operations that the code shows, such as "one query per item" or "only the first iteration queries", is not a performance statement and needs no measurement. A time, a memory size or a percentage is.
+
 ## Checks before a pull request
 
 ```sh

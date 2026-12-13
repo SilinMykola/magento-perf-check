@@ -32,16 +32,13 @@ final class LoopCallQueryRule implements Rule
 
     public function processNode(Node $node, Scope $scope): array
     {
-        // Lines of each method whose result is kept for later calls.
-        $kept = [];
-        foreach ($node->get(MemoizingMethodCollector::class) as $methods) {
-            foreach ($methods as $method) {
-                $kept[self::key($method['class'], $method['method'])] = $method['kept'];
-            }
-        }
+        $kept = self::keptRanges($node);
         $queries = [];
         foreach ($node->get(QueryCallCollector::class) as $calls) {
             foreach ($calls as $call) {
+                if (!$call['loop']) {
+                    continue;
+                }
                 $queries[self::key($call['class'], $call['method'])][] = $call;
             }
         }
@@ -81,9 +78,31 @@ final class LoopCallQueryRule implements Rule
     }
 
     /**
+     * Lines of each method whose result is kept for later calls, by self::key(). X-GQL-02 also asks for
+     * what a method keeps in its object's data ('keptInData') and for what it keeps once, not per key ('keptOnce').
+     *
+     * @param list<'kept'|'keptOnce'|'keptInData'> $lists
+     * @return array<string, list<array{int, int}>>
+     */
+    public static function keptRanges(CollectedDataNode $node, array $lists = ['kept']): array
+    {
+        $kept = [];
+        foreach ($node->get(MemoizingMethodCollector::class) as $methods) {
+            foreach ($methods as $method) {
+                $key = self::key($method['class'], $method['method']);
+                foreach ($lists as $list) {
+                    $kept[$key] = [...$kept[$key] ?? [], ...$method[$list]];
+                }
+            }
+        }
+
+        return $kept;
+    }
+
+    /**
      * @param list<array{int, int}> $ranges
      */
-    private static function inside(int $line, array $ranges): bool
+    public static function inside(int $line, array $ranges): bool
     {
         foreach ($ranges as [$from, $to]) {
             if ($line >= $from && $line <= $to) {
@@ -94,7 +113,7 @@ final class LoopCallQueryRule implements Rule
         return false;
     }
 
-    private static function key(string $class, string $method): string
+    public static function key(string $class, string $method): string
     {
         return $class . '::' . $method;
     }

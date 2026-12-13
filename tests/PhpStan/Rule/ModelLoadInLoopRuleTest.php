@@ -62,4 +62,13 @@ final class ModelLoadInLoopRuleTest extends RuleTestCase
             ['[P-LOOP-01] Magento\\Catalog\\Api\\ProductRepositoryInterface::get()' . $suffix, 558],
         ]);
     }
+
+    public function testReportsQueryPerRequestInBatchResolver(): void
+    {
+        $suffix = ' is called inside a loop: one database query per iteration. Fetch all items before the loop with a collection or getList().';
+
+        $this->analyse([__DIR__ . '/../Fixtures/batch-resolver-in-loop.php'], [
+            ['[P-LOOP-01] Magento\Catalog\Api\ProductRepositoryInterface::getById()' . $suffix, 25],
+        ]);
+    }
 }
