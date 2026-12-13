@@ -48,6 +48,10 @@ services:
         tags:
             - phpstan.parser.richParserNodeVisitor
     -
+        class: Silin\MagentoPerfCheck\PhpStan\PrefilledValueVisitor
+        tags:
+            - phpstan.parser.richParserNodeVisitor
+    -
         class: Silin\MagentoPerfCheck\PhpStan\IndexerModeVisitor
         tags:
             - phpstan.parser.richParserNodeVisitor

@@ -57,6 +57,21 @@ final class ResolverQueryRuleTest extends RuleTestCase
         ]);
     }
 
+    public function testQueriesAfterReturningTheValueTheParentFilled(): void
+    {
+        $fetchOne = 'Magento\Framework\DB\Adapter\AdapterInterface::fetchOne()';
+
+        $this->analyse([__DIR__ . '/../Fixtures/resolver-prefilled-value.php'], [
+            [$this->message($fetchOne, 'ProductInterface.prefilled_children'), 23],
+            [$this->message($fetchOne, 'ProductInterface.prefilled_other'), 61],
+            [$this->message($fetchOne, 'ProductInterface.prefilled_returns_null'), 77],
+            [$this->message($fetchOne, 'ProductInterface.prefilled_tests_other'), 93],
+            [$this->message($fetchOne, 'ProductInterface.prefilled_other_method'), 109],
+            [$this->message($fetchOne, 'ProductInterface.prefilled_in_args'), 125],
+            [$this->message($fetchOne, 'ProductInterface.prefilled_with_other_check'), 171],
+        ]);
+    }
+
     private function message(string $query, string $field): string
     {
         return sprintf(

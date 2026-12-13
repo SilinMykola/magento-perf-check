@@ -58,16 +58,26 @@ final class ResolverCallQueryRuleTest extends RuleTestCase
         ]);
     }
 
-    private static function message(string $method, string $field, string $query, int $line): string
+    public function testCallsAfterTheParentValueAndOnItemsInALoop(): void
+    {
+        // The reader call follows a return of the value the parent filled; getProduct() keeps the product in each item's data.
+        $this->analyse([__DIR__ . '/../Fixtures/resolver-prefilled-value.php'], [
+            [self::message('KeptItem::cachedName', 'items_in_loop', 'Magento\Framework\DB\Adapter\AdapterInterface::fetchOne()', 213, 'resolver-prefilled-value.php'), 139],
+            [self::message('KeptItem::getProduct', 'new_item', 'Magento\Framework\DB\Adapter\AdapterInterface::fetchOne()', 203, 'resolver-prefilled-value.php'), 155],
+        ]);
+    }
+
+    private static function message(string $method, string $field, string $query, int $line, string $file = 'resolver-call-query.php'): string
     {
         return sprintf(
             '[X-GQL-02] Acme\Promo\Reader\%s() runs a query in the resolver of ProductInterface.%s, a field on a type returned inside a list: '
-            . 'it runs %s on line %d of resolver-call-query.php, one query per list element. '
+            . 'it runs %s on line %d of %s, one query per list element. '
             . 'Implement BatchResolverInterface, or collect the ids and load them once in a deferred value.',
             $method,
             $field,
             $query,
             $line,
+            $file,
         );
     }
 }

@@ -30,6 +30,8 @@ final class ResolverCallQueryRule implements Rule
     public function processNode(Node $node, Scope $scope): array
     {
         $kept = LoopCallQueryRule::keptRanges($node, ['kept', 'keptInData']);
+        // The code that made the items of a loop set their data too; a new object has nothing kept yet.
+        $keptInData = LoopCallQueryRule::keptRanges($node, ['keptInData']);
         // A value kept per key, `$this->names[$id] ??= ...`, still runs once per element.
         $keptByResolver = LoopCallQueryRule::keptRanges($node, ['keptOnce']);
         $queries = [];
@@ -55,7 +57,7 @@ final class ResolverCallQueryRule implements Rule
                 // The first query by line that runs on every call.
                 $query = null;
                 foreach ($queries[$key] ?? [] as $candidate) {
-                    if (($call['perItem'] || !LoopCallQueryRule::inside($candidate['line'], $kept[$key] ?? []))
+                    if (($call['fresh'] || !LoopCallQueryRule::inside($candidate['line'], ($call['perItem'] ? $keptInData : $kept)[$key] ?? []))
                         && ($query === null || $candidate['line'] < $query['line'])
                     ) {
                         $query = $candidate;

@@ -7,6 +7,7 @@ namespace Silin\MagentoPerfCheck\PhpStan\Rule;
 use Silin\MagentoPerfCheck\PhpStan\LoopContextVisitor;
 use Silin\MagentoPerfCheck\PhpStan\MagentoTypes;
 use Silin\MagentoPerfCheck\PhpStan\ProjectIndexProvider;
+use Silin\MagentoPerfCheck\PhpStan\PrefilledValueVisitor;
 use Silin\MagentoPerfCheck\PhpStan\QueryCall;
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
@@ -61,7 +62,8 @@ final class ResolverQueryRule implements Rule
 
     /**
      * The list field whose resolver runs $node once per list element, or null when it runs
-     * once per request, as a batch resolver, a deferred closure or a constructor does.
+     * once per request, as a batch resolver, a deferred closure or a constructor does, or only where
+     * the parent did not fill the field.
      */
     public static function listField(Node $node, Scope $scope, ProjectIndexProvider $index): ?string
     {
@@ -69,6 +71,7 @@ final class ResolverQueryRule implements Rule
         if (!MagentoTypes::implements($class, self::RESOLVER)
             || ($scope->isInAnonymousFunction() && $node->getAttribute(LoopContextVisitor::IN_LOOP) !== true)
             || strtolower((string) $scope->getFunctionName()) === '__construct'
+            || $node->getAttribute(PrefilledValueVisitor::AFTER_PREFILLED) === true
         ) {
             return null;
         }

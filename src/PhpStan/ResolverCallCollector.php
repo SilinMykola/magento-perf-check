@@ -19,7 +19,7 @@ use Silin\MagentoPerfCheck\PhpStan\Rule\ResolverQueryRule;
  * out, since their queries are reported in place, and so is a call that is itself a query, which
  * ResolverQueryRule reports.
  *
- * @implements Collector<Expr\CallLike, array{class: string, method: string, line: int, field: string, perItem: bool, caller: string}>
+ * @implements Collector<Expr\CallLike, array{class: string, method: string, line: int, field: string, perItem: bool, fresh: bool, caller: string}>
  */
 final class ResolverCallCollector implements Collector
 {
@@ -60,6 +60,7 @@ final class ResolverCallCollector implements Collector
             'line' => $node->getStartLine(),
             'field' => $field,
             'perItem' => $node instanceof Expr\MethodCall && LoopCallCollector::perItem($node),
+            'fresh' => $node instanceof Expr\MethodCall && LoopCallCollector::perItem($node, false),
             'caller' => LoopCallQueryRule::key((string) $scope->getClassReflection()?->getName(), (string) $scope->getFunction()?->getName()),
         ];
     }

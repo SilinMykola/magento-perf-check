@@ -61,16 +61,19 @@ final class LoopCallCollector implements Collector
         ];
     }
 
-    /** True when the receiver may be another object in each iteration, or in each call outside a loop. */
-    public static function perItem(Expr\MethodCall $call): bool
+    /**
+     * True when the receiver may be another object in each iteration, or in each call outside a loop.
+     * Without $iterated, only the latter: a new object, `new` or a `create()` result.
+     */
+    public static function perItem(Expr\MethodCall $call, bool $iterated = true): bool
     {
-        if ($call->getAttribute(LoopContextVisitor::ITERATED_EXPRESSION) !== null) {
+        if ($iterated && $call->getAttribute(LoopContextVisitor::ITERATED_EXPRESSION) !== null) {
             return true;
         }
         $expr = $call->var;
         while (true) {
             if ($expr instanceof Expr\MethodCall || $expr instanceof Expr\NullsafeMethodCall) {
-                if ($expr->getAttribute(LoopContextVisitor::ITERATED_EXPRESSION) !== null
+                if (($iterated && $expr->getAttribute(LoopContextVisitor::ITERATED_EXPRESSION) !== null)
                     || ($expr->name instanceof Node\Identifier && $expr->name->toLowerString() === 'create')
                 ) {
                     return true;

@@ -17,11 +17,15 @@ A resolver that only reads `$value` or formats it is not reported: most resolver
 `$cartRepository->get($cartItem->getQuoteId())` with a cart item (`Magento\Quote\Api\Data\CartItemInterface`) is not reported: the items of a list in a cart share the cart, which the cart query loaded and `QuoteRepository` keeps by id.
 
 The rule also follows a call from the resolver into a method of another class of the analyzed code, one level deep, and reports the call when that method runs such a query, as in `return $this->reader->read($value['entity_id']);` with a `Reader::read()` that runs `fetchOne()`. The call can be `->`, `?->` or `::`. The message names the query and its line in the other file. In the called method, the rule does not count:
-- a result the method keeps for later calls, such as `$this->notes[$id] ??= ...`, unless the resolver calls it on a new object, `new` or a `create()` result. This includes a value kept in the object's own data: the body of an `if` on `_getData('product')`, `getData()` or `hasData()` that sets the same key with `setData('product', ...)` or `setProduct(...)`, as `Magento\Quote\Model\Quote\Item\AbstractItem::getProduct()` does, whose product the quote item collection sets for all items at once (seen in Magento 2.4.9, December 2026);
+- a result the method keeps for later calls, such as `$this->notes[$id] ??= ...`, unless the resolver calls it on a new object, `new` or a `create()` result. This includes a value kept in the object's own data: the body of an `if` on `_getData('product')`, `getData()` or `hasData()` that sets the same key with `setData('product', ...)` or `setProduct(...)`, as `Magento\Quote\Model\Quote\Item\AbstractItem::getProduct()` does, whose product the quote item collection sets for all items at once (seen in Magento 2.4.9, December 2026). This holds also for a call on each item of a loop, though not on a new object, as for `Magento\Wishlist\Model\Item::getProduct()`, whose product `Magento\Wishlist\Model\ResourceModel\Item\Collection::_assignProducts()` sets (seen in Magento 2.4.9, December 2026);
 - a query in a closure that the method returns or stores, or in the fallback of `?:` or `??`;
 - a collection that the method reads from a property or receives as a parameter: a database collection that is already loaded does not query again (`Magento\Framework\Data\Collection\AbstractDb::load()` returns early when `isLoaded()`, seen in Magento 2.4.9, December 2026). A collection the method makes, through a factory or `new`, counts.
 
-A call whose result the resolver keeps as one value, as in `if (null === $this->groupId) { $this->groupId = $this->getCustomerGroup->execute(...); }` or `$this->groupId ??= ...`, is not reported; one kept per id, `$this->names[$id] ??= ...`, runs once per element and is. It does not follow a call through an interface or to an abstract method, a call whose receiver may be one of several classes, a method outside the analyzed paths, a method of the resolver's own class or of another resolver on a list field (their queries are reported where they are), or a call that is a query itself, such as `getById()` on a concrete repository.
+A call whose result the resolver keeps as one value, as in `if (null === $this->groupId) { $this->groupId = $this->getCustomerGroup->execute(...); }` or `$this->groupId ??= ...`, is not reported; one kept per id, `$this->names[$id] ??= ...`, runs once per element and is.
+
+What follows `if (isset($value[$field->getName()])) { return $value[$field->getName()]; }` as a statement of its own in `resolve()`, or the same with `array_key_exists()`, is not reported, queries and calls alike: the parent already filled the field, so it runs only where it did not, as for the root field of core's `CategoryTree`, which also resolves `children`.
+
+It does not follow a call through an interface or to an abstract method, a call whose receiver may be one of several classes, a method outside the analyzed paths, a method of the resolver's own class or of another resolver on a list field (their queries are reported where they are), or a call that is a query itself, such as `getById()` on a concrete repository.
 
 ## Why it hurts performance
 
@@ -57,7 +61,7 @@ return $this->valueFactory->create(fn () => $this->brandCollector->getName($valu
 
 ## Known false positives
 
-- A resolver that runs its query only for the top-level field and returns what the parent already set for the nodes of a list, as core's `CategoryTree` does for `children`, is still reported.
+- A resolver that returns what the parent already set in another shape, such as `$value['children']` with a literal name, is still reported.
 - A field the storefront never asks for in a list costs nothing there; the rule sees the schema, not the queries clients send.
 - A resolver whose field another module declares again with its own resolver does not run, as `Magento_InventoryGraphQl` does for `stock_status` and `only_x_left_in_stock`; the rule still reports the resolver it replaces.
 - A resolver that returns before its query under a setting, such as core's `quantity` under the default `cataloginventory/options/not_available_message`, is still reported.
@@ -70,10 +74,13 @@ return $this->valueFactory->create(fn () => $this->brandCollector->getName($valu
 - A resolver on an interface field that a type overrides with its own resolver, when only that type is returned in a list.
 - A called method that runs its query only for some arguments, or keeps results in a way the rule does not see as kept, such as in another object, is reported.
 - `$this->collection->addFieldToFilter(...)->getItems()` on a collection held in a property counts as a collection the method makes, since the rule does not follow a method result back to the property; so does a property or a closure's `use` variable copied into a local variable first.
-- A getter that keeps its value in the object's data in another shape, such as `if ($this->hasData('key')) { return $this->getData('key'); }` before the query, or that a caller in a loop over the items calls, is reported.
+- A getter that keeps its value in the object's data in another shape, such as `if ($this->hasData('key')) { return $this->getData('key'); }` before the query, is reported.
+- A value kept in the data of another object than `$this`, as `Magento\Bundle\Model\Product\Type::getOptionsCollection()` keeps a bundle's options in the product's data under a key held in a property, is reported (seen in Magento 2.4.9, December 2026).
+- A query whose result an earlier step of the request already loaded, such as the rates that `Magento\Quote\Model\Quote\Address::getAllShippingRates()` reads after the cart totals were collected, is reported (seen in Magento 2.4.9, December 2026).
+- A query that runs only when the arguments select one variant, as in `Magento\ConfigurableProductGraphQl\Model\Options\Metadata::getAvailableSelections()`, is reported (seen in Magento 2.4.9, December 2026).
 - With [P-LOOP-12](P-LOOP-12.md) also enabled, a resolver that calls such a method inside a loop or an `array_map()` callback is reported by both rules.
 
-Not seen, so unreported: a query two calls deep, a call through an interface, a resolver replaced through a `preference`, a `resolve()` inherited from a parent class the schema does not name, and a result kept on an object reached from `$value`, such as `$value['model']`, although that object changes per element.
+Not seen, so unreported: a query two calls deep, a call through an interface, a resolver replaced through a `preference`, a `resolve()` inherited from a parent class the schema does not name, a query after a check of `$value[$field->getName()]` that a resolver writes although no parent fills the field, and a result kept on an object reached from `$value`, such as `$value['model']`, although that object changes per element.
 
 ## How to confirm a finding
 
