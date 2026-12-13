@@ -35,6 +35,11 @@ final class LoopCallQueryRuleTest extends RuleTestCase
         return [__DIR__ . '/../../../extension.neon'];
     }
 
+    public function testAdapterFetchInCalledMethodIsLeftToResolverRule(): void
+    {
+        $this->analyse([__DIR__ . '/../Fixtures/loop-call-query-adapter.php'], []);
+    }
+
     public function testMethodsThatQueryCalledInLoops(): void
     {
         $this->analyse([__DIR__ . '/../Fixtures/loop-call-query.php', __DIR__ . '/../Fixtures/loop-call-query-trait.php'], [

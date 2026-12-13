@@ -32,16 +32,13 @@ final class LoopCallQueryRule implements Rule
 
     public function processNode(Node $node, Scope $scope): array
     {
-        // Lines of each method whose result is kept for later calls.
-        $kept = [];
-        foreach ($node->get(MemoizingMethodCollector::class) as $methods) {
-            foreach ($methods as $method) {
-                $kept[self::key($method['class'], $method['method'])] = $method['kept'];
-            }
-        }
+        $kept = self::keptRanges($node);
         $queries = [];
         foreach ($node->get(QueryCallCollector::class) as $calls) {
             foreach ($calls as $call) {
+                if (!$call['loop']) {
+                    continue;
+                }
                 $queries[self::key($call['class'], $call['method'])][] = $call;
             }
         }
@@ -81,9 +78,26 @@ final class LoopCallQueryRule implements Rule
     }
 
     /**
+     * Lines of each method whose result is kept for later calls, by self::key().
+     *
+     * @return array<string, list<array{int, int}>>
+     */
+    public static function keptRanges(CollectedDataNode $node): array
+    {
+        $kept = [];
+        foreach ($node->get(MemoizingMethodCollector::class) as $methods) {
+            foreach ($methods as $method) {
+                $kept[self::key($method['class'], $method['method'])] = $method['kept'];
+            }
+        }
+
+        return $kept;
+    }
+
+    /**
      * @param list<array{int, int}> $ranges
      */
-    private static function inside(int $line, array $ranges): bool
+    public static function inside(int $line, array $ranges): bool
     {
         foreach ($ranges as [$from, $to]) {
             if ($line >= $from && $line <= $to) {
@@ -94,7 +108,7 @@ final class LoopCallQueryRule implements Rule
         return false;
     }
 
-    private static function key(string $class, string $method): string
+    public static function key(string $class, string $method): string
     {
         return $class . '::' . $method;
     }

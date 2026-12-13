@@ -59,7 +59,11 @@ X-GQL-02 SHALL also report a method call (`->`, `?->` or `::`) made where a quer
 - **THEN** X-GQL-02 reports the call of `read()` and names `fetchOne()` with its line and `Reader.php`
 
 #### Scenario: Reader that loads through a repository or a collection
-- **WHEN** the called method calls `getById()` on a repository, or iterates a database collection with `foreach`
+- **WHEN** the called method calls `getById()` on a repository, or iterates with `foreach` a database collection it creates through a factory
+- **THEN** X-GQL-02 reports the call
+
+#### Scenario: Static and nullsafe calls
+- **WHEN** the resolver calls `Reader::read($connection)` or `$this->reader?->read($id)`, and `read()` runs `fetchOne()`
 - **THEN** X-GQL-02 reports the call
 
 #### Scenario: Reader without a query
@@ -82,6 +86,10 @@ X-GQL-02 SHALL also report a method call (`->`, `?->` or `::`) made where a quer
 - **WHEN** `resolve()` calls a private method of the same resolver class that runs a query
 - **THEN** X-GQL-02 reports the query once, where it is, and not the call
 
+#### Scenario: Another resolver on a list field
+- **WHEN** `resolve()` calls `resolve()` of another class that the schema names as the resolver of a list field and that runs a query
+- **THEN** X-GQL-02 reports the query once, in that class, and not the call
+
 #### Scenario: Concrete repository of the analyzed code
 - **WHEN** `resolve()` calls `getById()` on a concrete repository class of the analyzed code whose `getById()` loads a model
 - **THEN** X-GQL-02 reports the `getById()` call once, as a query, and does not follow it
@@ -91,10 +99,14 @@ X-GQL-02 SHALL also report a method call (`->`, `?->` or `::`) made where a quer
 - **THEN** X-GQL-02 reports the call
 
 ### Requirement: X-GQL-02 called methods it does not follow
-X-GQL-02 SHALL NOT follow a call when the receiver is typed with an interface or the method is abstract, when the receiver may be one of several classes, or when the method is outside the analyzed paths.
+X-GQL-02 SHALL NOT follow a call when the receiver is typed with an interface or the method is abstract, when the receiver may be one of several classes, when the method is outside the analyzed paths, or when the method's class is itself the resolver of a list field.
 
 #### Scenario: Reader behind an interface
 - **WHEN** the resolver calls `read()` on a property typed with an interface
+- **THEN** X-GQL-02 reports nothing
+
+#### Scenario: Abstract method
+- **WHEN** the resolver calls `read()` on a property typed with an abstract class whose `read()` is abstract
 - **THEN** X-GQL-02 reports nothing
 
 #### Scenario: Receiver of several classes
@@ -102,7 +114,7 @@ X-GQL-02 SHALL NOT follow a call when the receiver is typed with an interface or
 - **THEN** X-GQL-02 reports nothing
 
 ### Requirement: X-GQL-02 queries of a called method that do not count
-Of a called method's queries, X-GQL-02 SHALL NOT count those that P-LOOP-12 does not count: a result the method keeps for later calls, unless the receiver is `new` or a `create()` result; a query in a closure the method returns or stores; a query in the fallback of `?:` or `??`. The cart-of-a-cart-item call SHALL NOT count.
+Of a called method's queries, X-GQL-02 SHALL NOT count those that P-LOOP-12 does not count: a result the method keeps for later calls, unless the receiver is `new` or a `create()` result; a query in a closure the method returns or stores; a query in the fallback of `?:` or `??`. The cart-of-a-cart-item call SHALL NOT count, nor a collection query on a collection read from a property or a parameter.
 
 #### Scenario: Reader that keeps its result per id
 - **WHEN** `Reader::read()` returns `$this->notes[$id] ??= $this->connection->fetchOne($select)`
@@ -111,6 +123,10 @@ Of a called method's queries, X-GQL-02 SHALL NOT count those that P-LOOP-12 does
 #### Scenario: Kept result on a new object
 - **WHEN** the resolver calls `$this->readerFactory->create()->read($id)` and `read()` keeps its result in a property
 - **THEN** X-GQL-02 reports the call
+
+#### Scenario: Collection kept or passed in
+- **WHEN** the called method iterates `$this->collection` or calls `getSize()` on it, or iterates a collection parameter or calls `getItems()` on it
+- **THEN** X-GQL-02 reports nothing
 
 #### Scenario: Query in a fallback
 - **WHEN** the called method returns `$known ?? $this->connection->fetchOne($select)` with `$known` a parameter

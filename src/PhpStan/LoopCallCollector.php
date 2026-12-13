@@ -45,7 +45,7 @@ final class LoopCallCollector implements Collector
         ) {
             return null;
         }
-        $class = $this->receiver($node, $scope);
+        $class = self::receiver($node, $scope, $this->reflectionProvider);
         $name = $node->name->toString();
         if ($class === null || !$class->hasMethod($name)) {
             return null;
@@ -61,8 +61,8 @@ final class LoopCallCollector implements Collector
         ];
     }
 
-    /** True when the receiver may be another object in each iteration. */
-    private static function perItem(Expr\MethodCall $call): bool
+    /** True when the receiver may be another object in each iteration, or in each call outside a loop. */
+    public static function perItem(Expr\MethodCall $call): bool
     {
         if ($call->getAttribute(LoopContextVisitor::ITERATED_EXPRESSION) !== null) {
             return true;
@@ -84,7 +84,8 @@ final class LoopCallCollector implements Collector
         }
     }
 
-    private function receiver(Expr\MethodCall|Expr\StaticCall $call, Scope $scope): ?ClassReflection
+    /** The one class the call goes to, or null when it may be one of several or is unknown. */
+    public static function receiver(Expr\MethodCall|Expr\StaticCall $call, Scope $scope, ReflectionProvider $reflectionProvider): ?ClassReflection
     {
         if ($call instanceof Expr\StaticCall && $call->class instanceof Node\Name) {
             // Also resolves self, static and parent.
@@ -92,10 +93,10 @@ final class LoopCallCollector implements Collector
         } else {
             $classNames = $scope->getType($call instanceof Expr\StaticCall ? $call->class : $call->var)->getObjectClassNames();
         }
-        if (count($classNames) !== 1 || !$this->reflectionProvider->hasClass($classNames[0])) {
+        if (count($classNames) !== 1 || !$reflectionProvider->hasClass($classNames[0])) {
             return null;
         }
 
-        return $this->reflectionProvider->getClass($classNames[0]);
+        return $reflectionProvider->getClass($classNames[0]);
     }
 }

@@ -26,12 +26,7 @@ final class ResolverQueryRuleTest extends RuleTestCase
 
     public function testFixture(): void
     {
-        $message = static fn (string $query, string $field): string => sprintf(
-            '[X-GQL-02] %s runs a query in the resolver of %s, a field on a type returned inside a list: one query per list element. '
-            . 'Implement BatchResolverInterface, or collect the ids and load them once in a deferred value.',
-            $query,
-            $field,
-        );
+        $message = $this->message(...);
         $brand = 'ProductInterface.brand';
 
         $this->analyse([__DIR__ . '/../Fixtures/resolver-query.php'], [
@@ -50,5 +45,25 @@ final class ResolverQueryRuleTest extends RuleTestCase
             [$message('Magento\Quote\Api\CartRepositoryInterface::get()', 'ProductInterface.brand_cart'), 241],
             [$message('Magento\Quote\Api\CartRepositoryInterface::get()', 'ProductInterface.brand_cart'), 242],
         ]);
+    }
+
+    public function testQueriesOfResolversThatCallOtherClasses(): void
+    {
+        // Only queries in the resolver classes; ResolverCallQueryRule reports the calls into readers.
+        $this->analyse([__DIR__ . '/../Fixtures/resolver-call-query.php'], [
+            [$this->message('Magento\Framework\DB\Adapter\AdapterInterface::fetchOne()', 'ProductInterface.via_own_method'), 184],
+            [$this->message('Acme\Promo\Reader\LocalRepository::getById()', 'ProductInterface.via_local_repository'), 210],
+            [$this->message('Magento\Framework\DB\Adapter\AdapterInterface::fetchOne()', 'ProductInterface.direct_note'), 296],
+        ]);
+    }
+
+    private function message(string $query, string $field): string
+    {
+        return sprintf(
+            '[X-GQL-02] %s runs a query in the resolver of %s, a field on a type returned inside a list: one query per list element. '
+            . 'Implement BatchResolverInterface, or collect the ids and load them once in a deferred value.',
+            $query,
+            $field,
+        );
     }
 }

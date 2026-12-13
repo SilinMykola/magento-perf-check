@@ -96,6 +96,9 @@ namespace Magento\Framework\DB\Adapter {
     {
         /** @return list<array<string, mixed>> */
         public function fetchAll(string $sql): array;
+
+        /** @return string|false */
+        public function fetchOne(string $sql);
     }
 }
 

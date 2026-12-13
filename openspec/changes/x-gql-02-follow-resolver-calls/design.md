@@ -42,9 +42,11 @@ Case B uses `fetchOne()`, which `QueryCall` does not know, so reusing `QueryCall
 
 4. **Reuse `LoopCallCollector`'s receiver resolution and `perItem`.** Both become reachable from the new collector (static helpers on `LoopCallCollector`) instead of being copied. Outside a loop, `perItem` is true only for `new` and `create()` receivers.
 
-5. **Skip callees of the calling class.** A method of the resolver class already has its queries reported in place, so the collector skips a callee declared in the caller's class, which keeps "one query, one finding". A method of a parent class is followed: its queries are reported in place only when the parent is itself named by the schema, a case rare enough to accept a second finding.
+5. **Skip callees whose queries are reported in place.** A method of the resolver class, or of any class the schema names as the resolver of a list field (a parent resolver, or another resolver the class delegates to), already has its queries reported where they are. The collector skips such a callee, which keeps "one query, one finding". A parent class that the schema does not name is followed.
 
-6. **Kept results follow P-LOOP-12.** A query in a kept range does not count unless `perItem`. The direct rule still reports a memoized query in the resolver itself (a known false positive on the rule page); this change does not alter that, to keep direct findings and baselines stable.
+6. **A collection counts only when the called method makes it.** Magento loads a collection once, so a collection the method reads from a property or receives as a parameter runs no query on a later call. In the called method, a collection call or `foreach` counts only when the collection is a method result, `new` or a local variable. This is a heuristic: `$this->collection->addFieldToFilter(...)->getItems()` counts, since a method result is not followed back to the property.
+
+7. **Kept results follow P-LOOP-12.** A query in a kept range does not count unless `perItem`. The direct rule still reports a memoized query in the resolver itself (a known false positive on the rule page); this change does not alter that, to keep direct findings and baselines stable.
 
 ## Risks / Trade-offs
 
@@ -52,5 +54,5 @@ Case B uses `fetchOne()`, which `QueryCall` does not know, so reusing `QueryCall
 - [A reader that queries only for some ids, or caches in a way the collector does not see] → Reported; listed on the rule page as a known false positive, as for P-LOOP-12.
 - [`QueryCallCollector` now records collection and adapter calls in all analyzed code, also when X-GQL-02 is off] → More collected data per run. Check run time and memory on the largest corpus store before and after; if the growth is noticeable, gate the extra kinds behind the resolver-class check in the collector.
 - [The object that changes per element in a resolver is usually reached from `$value`, such as `$value['model']`, not `new` or `create()`] → A method on it that keeps its result in a property counts as kept, so its query is missed. Listed on the rule page as not seen; most such models are core classes outside the analyzed paths, which are not followed anyway.
-- [A resolver that calls a reader inside an `array_map()` callback] → With P-LOOP-12 also enabled, the call is reported by both rules. They are separate rules with separate identifiers; accepted.
+- [A resolver that calls a reader inside a loop or an `array_map()` callback] → With P-LOOP-12 also enabled, the call is reported by both rules. They are separate rules with separate identifiers; accepted.
 - [New findings on enabled projects] → X-GQL-02 is off by default, so the default CI result does not change. Calibration before and after on the whole corpus; every added or removed X-GQL-02 finding is read in the code and graded, and a previously graded `TP` that disappears stops the change.
