@@ -69,7 +69,7 @@ X-GQL-02 SHALL report, as `warning`, a database query made in a class implementi
 - **THEN** X-GQL-02 reports the `foreach`
 
 #### Scenario: Resolver without a query
-- **WHEN** such a resolver only reads `$value` or calls a method of another service
+- **WHEN** such a resolver only reads `$value`, or calls a method of another service that runs no query
 - **THEN** X-GQL-02 reports nothing
 
 #### Scenario: Batch resolver
@@ -104,4 +104,115 @@ X-GQL-02 SHALL report, as `warning`, a database query made in a class implementi
 - **WHEN** the resolver of a field on cart items calls `$this->cartRepository->get($cartItem->getQuoteId())`
 - **THEN** X-GQL-02 reports nothing
 - **WHEN** it calls `get()` with an order's quote id, or any other id
+- **THEN** X-GQL-02 reports the call
+
+### Requirement: X-GQL-02 query in a method the resolver calls
+X-GQL-02 SHALL also report a method call (`->`, `?->` or `::`) made where a query of the resolver would be reported, when the called method is declared in the analyzed code, in a class other than the calling one, and itself runs a query that X-GQL-02 counts. The message SHALL name the called method and that query, with the query's line and file name. The rule SHALL look one call deep.
+
+#### Scenario: Reader with a query
+- **WHEN** the resolver of a field on `ProductInterface` returns `$this->reader->read($id)`, and `Reader::read()` runs `fetchOne()` on a database adapter
+- **THEN** X-GQL-02 reports the call of `read()` and names `fetchOne()` with its line and `Reader.php`
+
+#### Scenario: Reader that loads through a repository or a collection
+- **WHEN** the called method calls `getById()` on a repository, or iterates with `foreach` a database collection it creates through a factory
+- **THEN** X-GQL-02 reports the call
+
+#### Scenario: Static and nullsafe calls
+- **WHEN** the resolver calls `Reader::read($connection)` or `$this->reader?->read($id)`, and `read()` runs `fetchOne()`
+- **THEN** X-GQL-02 reports the call
+
+#### Scenario: Reader without a query
+- **WHEN** the called method only formats its argument or reads configuration
+- **THEN** X-GQL-02 reports nothing
+
+#### Scenario: Two levels deep
+- **WHEN** the called method runs no query itself and calls another method that does
+- **THEN** X-GQL-02 reports nothing
+
+#### Scenario: Deferred call
+- **WHEN** the call to the reader is inside a closure passed to `ValueFactory::create()`, or in the constructor
+- **THEN** X-GQL-02 reports nothing
+
+#### Scenario: Batch resolver calling a reader
+- **WHEN** a class implementing `BatchResolverInterface` calls the reader
+- **THEN** X-GQL-02 reports nothing
+
+#### Scenario: Method of the resolver itself
+- **WHEN** `resolve()` calls a private method of the same resolver class that runs a query
+- **THEN** X-GQL-02 reports the query once, where it is, and not the call
+
+#### Scenario: Another resolver on a list field
+- **WHEN** `resolve()` calls `resolve()` of another class that the schema names as the resolver of a list field and that runs a query
+- **THEN** X-GQL-02 reports the query once, in that class, and not the call
+
+#### Scenario: Concrete repository of the analyzed code
+- **WHEN** `resolve()` calls `getById()` on a concrete repository class of the analyzed code whose `getById()` loads a model
+- **THEN** X-GQL-02 reports the `getById()` call once, as a query, and does not follow it
+
+#### Scenario: Reader with getList()
+- **WHEN** the called method calls `getList()` with search criteria on a repository
+- **THEN** X-GQL-02 reports the call
+
+### Requirement: X-GQL-02 called methods it does not follow
+X-GQL-02 SHALL NOT follow a call when the receiver is typed with an interface or the method is abstract, when the receiver may be one of several classes, when the method is outside the analyzed paths, or when the method's class is itself the resolver of a list field.
+
+#### Scenario: Reader behind an interface
+- **WHEN** the resolver calls `read()` on a property typed with an interface
+- **THEN** X-GQL-02 reports nothing
+
+#### Scenario: Abstract method
+- **WHEN** the resolver calls `read()` on a property typed with an abstract class whose `read()` is abstract
+- **THEN** X-GQL-02 reports nothing
+
+#### Scenario: Receiver of several classes
+- **WHEN** the resolver calls `read()` on a property typed `ReaderA|ReaderB`, both concrete classes that query
+- **THEN** X-GQL-02 reports nothing
+
+### Requirement: X-GQL-02 queries of a called method that do not count
+Of a called method's queries, X-GQL-02 SHALL NOT count those that P-LOOP-12 does not count: a result the method keeps for later calls, unless the receiver is `new` or a `create()` result; a query in a closure the method returns or stores; a query in the fallback of `?:` or `??`. The cart-of-a-cart-item call SHALL NOT count, nor a collection query on a collection read from a property or a parameter.
+
+#### Scenario: Reader that keeps its result per id
+- **WHEN** `Reader::read()` returns `$this->notes[$id] ??= $this->connection->fetchOne($select)`
+- **THEN** X-GQL-02 reports nothing
+
+#### Scenario: Kept result on a new object
+- **WHEN** the resolver calls `$this->readerFactory->create()->read($id)` and `read()` keeps its result in a property
+- **THEN** X-GQL-02 reports the call
+
+#### Scenario: Collection kept or passed in
+- **WHEN** the called method iterates `$this->collection` or calls `getSize()` on it, or iterates a collection parameter or calls `getItems()` on it
+- **THEN** X-GQL-02 reports nothing
+
+#### Scenario: Query in a fallback
+- **WHEN** the called method returns `$known ?? $this->connection->fetchOne($select)` with `$known` a parameter
+- **THEN** X-GQL-02 reports nothing
+
+#### Scenario: Reader that returns a deferred value
+- **WHEN** the called method returns a closure that runs the query
+- **THEN** X-GQL-02 reports nothing
+
+#### Scenario: Cart of a cart item in a reader
+- **WHEN** the called method runs `$this->cartRepository->get($cartItem->getQuoteId())` on a cart item
+- **THEN** X-GQL-02 reports nothing
+
+### Requirement: X-GQL-02 results kept in the object's data
+X-GQL-02 SHALL NOT count a query of a called method that runs in the body of an `if` on a key of the object's own data (`_getData()`, `getData()` or `hasData()` with a literal key, directly or through a variable) when that body sets the same key (`setData('key', ...)` or `setKey(...)`).
+
+#### Scenario: Product kept in the item's data
+- **WHEN** the resolver calls `$item->getProduct()`, and `getProduct()` loads the product only when `$this->_getData('product')` is null and then calls `$this->setProduct($product)`
+- **THEN** X-GQL-02 reports nothing
+
+#### Scenario: Another key set
+- **WHEN** the called method tests `getData('other')` but sets `setData('different', ...)`
+- **THEN** X-GQL-02 reports the call
+
+### Requirement: X-GQL-02 results kept by the resolver
+X-GQL-02 SHALL NOT report a call whose result the resolver keeps as one value: in the body of an `if` that tests a property and assigns it, or in `$this->property ??= ...`. A value kept per key SHALL still be reported.
+
+#### Scenario: Value kept by the resolver
+- **WHEN** `resolve()` runs `if (null === $this->group) { $this->group = $this->reader->read(1); }`
+- **THEN** X-GQL-02 reports nothing
+
+#### Scenario: Value kept per id by the resolver
+- **WHEN** `resolve()` returns `$this->names[$value['id']] ??= $this->reader->read($value['id'])`, or assigns `$this->names[$id]` inside `if (!isset($this->names[$id]))`
 - **THEN** X-GQL-02 reports the call
