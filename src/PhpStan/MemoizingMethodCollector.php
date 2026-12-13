@@ -120,6 +120,8 @@ final class MemoizingMethodCollector implements Collector
                 $method = $node->name->toLowerString();
                 $key = $method === 'setdata' ? self::dataKey($node, ['setdata']) : null;
                 foreach (array_keys($read) as $readKey) {
+                    // An array key such as '0' becomes an integer.
+                    $readKey = (string) $readKey;
                     if ($key === $readKey || $method === 'set' . str_replace('_', '', strtolower($readKey))) {
                         return true;
                     }

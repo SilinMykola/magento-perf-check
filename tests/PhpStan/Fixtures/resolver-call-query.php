@@ -675,3 +675,16 @@ final class DataItem
         return $this->setData('product', $product);
     }
 }
+
+/** A numeric key: PHP turns '0' into an integer array key. */
+final class NumericKeyItem
+{
+    public function first(): mixed
+    {
+        if (!$this->hasData('0')) {
+            $this->setData('0', 1);
+        }
+
+        return $this->getData('0');
+    }
+}
