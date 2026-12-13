@@ -6,6 +6,8 @@ A rule added to or removed from the default set, or a changed default severity, 
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-13
+
 ### Changed
 
 - **New dependency `nikic/php-parser`.** Required action for a project that locks `nikic/php-parser` below 4.18: allow `^4.18 || ^5.0` in its `composer.json` before updating this package. Other projects need nothing; Composer installs it with the package. (no issue)
@@ -253,7 +255,8 @@ First release.
   - `info`: P-DI-06, P-FPC-01, P-LOOP-03, T-01.
 - **Experimental rules, off by default.** P-COL-02, P-DI-02, P-FPC-02, P-PLG-01, X-LAY-01. (no issue)
 
-[Unreleased]: https://github.com/SilinMykola/magento-perf-check/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/SilinMykola/magento-perf-check/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/SilinMykola/magento-perf-check/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/SilinMykola/magento-perf-check/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/SilinMykola/magento-perf-check/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/SilinMykola/magento-perf-check/compare/v0.9.1...v0.10.0
