@@ -39,4 +39,6 @@ interface ProductInterface {
     via_abstract_reader: String @resolver(class: "Acme\\Promo\\Resolver\\ViaAbstractReader")
     via_other_resolver: String @resolver(class: "Acme\\Promo\\Resolver\\ViaOtherResolver")
     direct_note: String @resolver(class: "Acme\\Promo\\Resolver\\DirectNote")
+    via_data_getter: String @resolver(class: "Acme\\Promo\\Resolver\\ViaDataGetter")
+    via_memo_in_resolver: String @resolver(class: "Acme\\Promo\\Resolver\\ViaMemoInResolver")
 }

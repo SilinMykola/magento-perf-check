@@ -20,8 +20,11 @@ use PHPStan\Node\InClassMethodNode;
  * - the body of an `if` that reads a property and assigns it (a lazy getter);
  * - the value assigned to a property after an `if` on that property that returns early.
  * An append, `$this->log[] = ...`, keeps nothing for a later call.
+ * `keptInData`, for X-GQL-02 only: the body of an `if` on a key of the object's own data (`_getData()`,
+ * `getData()` or `hasData()` with a literal key, directly or through a variable) that sets that key
+ * (`setData('key', ...)` or `setKey(...)`), as Magento's quote and wish list items keep their product.
  *
- * @implements Collector<InClassMethodNode, array{class: string, method: string, kept: list<array{int, int}>}>
+ * @implements Collector<InClassMethodNode, array{class: string, method: string, kept: list<array{int, int}>, keptInData: list<array{int, int}>}>
  */
 final class MemoizingMethodCollector implements Collector
 {
@@ -70,7 +73,72 @@ final class MemoizingMethodCollector implements Collector
             }
         }
 
-        return $kept === [] ? null : ['class' => $class->getName(), 'method' => $method->name->toString(), 'kept' => $kept];
+        $keptInData = self::keptInData($finder, $stmts);
+
+        return $kept === [] && $keptInData === []
+            ? null
+            : ['class' => $class->getName(), 'method' => $method->name->toString(), 'kept' => $kept, 'keptInData' => $keptInData];
+    }
+
+    /**
+     * @param array<Node\Stmt> $stmts
+     * @return list<array{int, int}>
+     */
+    private static function keptInData(NodeFinder $finder, array $stmts): array
+    {
+        // Variables assigned a key of the object's data, such as `$product = $this->_getData('product')`.
+        $variables = [];
+        foreach ($finder->findInstanceOf($stmts, Expr\Assign::class) as $assign) {
+            $key = self::dataKey($assign->expr, ['_getdata', 'getdata']);
+            if ($key !== null && $assign->var instanceof Expr\Variable && is_string($assign->var->name)) {
+                $variables[$assign->var->name] = $key;
+            }
+        }
+        $kept = [];
+        foreach ($finder->findInstanceOf($stmts, Stmt\If_::class) as $if) {
+            $read = [];
+            foreach ($finder->find($if->cond, static fn (Node $node): bool => true) as $node) {
+                $key = $node instanceof Expr\Variable && is_string($node->name) ? $variables[$node->name] ?? null : self::dataKey($node, ['_getdata', 'getdata', 'hasdata']);
+                if ($key !== null) {
+                    $read[$key] = true;
+                }
+            }
+            $sets = $read !== [] && $if->stmts !== [] && $finder->findFirst($if->stmts, static function (Node $node) use ($read): bool {
+                if (!$node instanceof Expr\MethodCall || !$node->var instanceof Expr\Variable || $node->var->name !== 'this' || !$node->name instanceof Node\Identifier) {
+                    return false;
+                }
+                $method = $node->name->toLowerString();
+                $key = $method === 'setdata' ? self::dataKey($node, ['setdata']) : null;
+                foreach (array_keys($read) as $readKey) {
+                    if ($key === $readKey || $method === 'set' . str_replace('_', '', strtolower($readKey))) {
+                        return true;
+                    }
+                }
+
+                return false;
+            }) !== null;
+            if ($sets) {
+                $kept[] = [$if->stmts[0]->getStartLine(), $if->stmts[count($if->stmts) - 1]->getEndLine()];
+            }
+        }
+
+        return $kept;
+    }
+
+    /**
+     * The literal key of `$this->method('key', ...)` when the method is one of $methods (lower case).
+     *
+     * @param list<string> $methods
+     */
+    private static function dataKey(Node $node, array $methods): ?string
+    {
+        $argument = $node instanceof Expr\MethodCall ? (CallArgs::of($node)[0]->value ?? null) : null;
+
+        return $node instanceof Expr\MethodCall && $node->var instanceof Expr\Variable && $node->var->name === 'this'
+            && $node->name instanceof Node\Identifier && in_array($node->name->toLowerString(), $methods, true)
+            && $argument instanceof Node\Scalar\String_
+            ? $argument->value
+            : null;
     }
 
     /**

@@ -16,7 +16,7 @@ use Silin\MagentoPerfCheck\PhpStan\ResolverCallCollector;
 /**
  * X-GQL-02, for a call from a resolver on a list field into a method of another class that runs a
  * query on every call, one level deep. A query whose result the method keeps counts only when the
- * receiver is a new object, as for P-LOOP-12.
+ * receiver is a new object, as for P-LOOP-12, and so does a call the resolver keeps itself.
  *
  * @implements Rule<CollectedDataNode>
  */
@@ -29,7 +29,7 @@ final class ResolverCallQueryRule implements Rule
 
     public function processNode(Node $node, Scope $scope): array
     {
-        $kept = LoopCallQueryRule::keptRanges($node);
+        $kept = LoopCallQueryRule::keptRanges($node, true);
         $queries = [];
         // Keyed by file, so the two lists are read one after the other, not merged.
         foreach ([$node->get(QueryCallCollector::class), $node->get(CollectionForeachCollector::class)] as $files) {
@@ -45,6 +45,10 @@ final class ResolverCallQueryRule implements Rule
         $errors = [];
         foreach ($node->get(ResolverCallCollector::class) as $file => $calls) {
             foreach ($calls as $call) {
+                // A call that the resolver itself keeps for later elements, as in `if (null === $this->group) { $this->group = ...; }`.
+                if (LoopCallQueryRule::inside($call['line'], $kept[$call['caller']] ?? [])) {
+                    continue;
+                }
                 $key = LoopCallQueryRule::key($call['class'], $call['method']);
                 // The first query by line that runs on every call.
                 $query = null;

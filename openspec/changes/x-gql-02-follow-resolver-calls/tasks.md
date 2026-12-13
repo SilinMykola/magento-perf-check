@@ -22,12 +22,13 @@
 
 - [x] 4.1 `docs/rules/X-GQL-02.md`: what it catches (called methods, one level), known false positives (readers that query only for some ids), "Not seen" (interfaces, `preference`, second level, a kept result on an object reached from `$value`), and a "How to confirm a finding" section (same listing query with the field on and off through `@include(if: $flag)` at page sizes 6, 24, 48; compare the number of SQL statements that grows with the page size; no time or percentage figures); Basis unchanged
 - [x] 4.2 `docs/rules-ru/X-GQL-02.md` in sync with 4.1; verify `composer test` (docs tests) passes
-- [ ] 4.3 `CHANGELOG.md` entry under Unreleased, Changed: X-GQL-02 also reports queries in a method the resolver calls; no performance numbers
+- [x] 4.3 `CHANGELOG.md` entry under Unreleased, Changed: X-GQL-02 also reports queries in a method the resolver calls; no performance numbers
 
 ## 5. Verification
 
-- [ ] 5.1 `composer test`, `bin/test-phpstan1`, `composer analyse`, `openspec validate --specs` and `openspec validate x-gql-02-follow-resolver-calls` all pass
-- [ ] 5.2 Calibration: X-GQL-02 findings on the whole corpus and the private stores before and after (one run at a time, niced); read and grade every added or removed finding; a previously graded `TP` that disappears stops the change until explained; record run time and memory of the largest store before and after
+- [x] 5.1 `composer test`, `bin/test-phpstan1`, `composer analyse`, `openspec validate --specs` and `openspec validate x-gql-02-follow-resolver-calls` all pass
+- [x] 5.1a After the first calibration (8 TP, 14 TP-low, 21 FP): fixtures, code, mutations for results kept in the object's data and for a call the resolver keeps itself
+- [x] 5.2 Calibration: X-GQL-02 findings on the whole corpus and the private stores before and after (one run at a time, niced); read and grade every added or removed finding; a previously graded `TP` that disappears stops the change until explained; record run time and memory of the largest store before and after
 - [ ] 5.3 Independent review of the whole diff; resolve its findings
 - [ ] 5.4 X-GQL-02 stays experimental; no release, no push
 

@@ -538,3 +538,114 @@ final class FallbackReader
         return $known ?? (string) $this->connection->fetchOne('select note');
     }
 }
+
+namespace Acme\Promo\Resolver;
+
+use Acme\Promo\Reader;
+use Magento\Framework\GraphQl\Query\ResolverInterface;
+
+final class ViaDataGetter implements ResolverInterface
+{
+    public function __construct(private readonly Reader\DataItem $item)
+    {
+    }
+
+    public function resolve(): string
+    {
+        return $this->item->getProduct()->getName() . $this->item->note() . $this->item->other();
+    }
+}
+
+final class ViaMemoInResolver implements ResolverInterface
+{
+    private ?string $group = null;
+
+    public function __construct(private readonly Reader\NoteReader $reader)
+    {
+    }
+
+    public function resolve(): string
+    {
+        if (null === $this->group) {
+            $this->group = $this->reader->read(1);
+        }
+
+        return $this->group;
+    }
+}
+
+namespace Acme\Promo\Reader;
+
+use Magento\Catalog\Api\ProductRepositoryInterface;
+use Magento\Catalog\Model\Product;
+use Magento\Framework\DB\Adapter\AdapterInterface;
+
+/** A model that keeps what it loads in its own data, as Magento's quote and wish list items do. */
+final class DataItem
+{
+    /** @var array<string, mixed> */
+    private array $data = [];
+
+    public function __construct(
+        private readonly ProductRepositoryInterface $products,
+        private readonly AdapterInterface $connection,
+    ) {
+    }
+
+    public function getProduct(): Product
+    {
+        $product = $this->_getData('product');
+        if ($product === null) {
+            $product = $this->products->getById(1);
+            $this->setProduct($product);
+        }
+
+        return $product;
+    }
+
+    public function note(): string
+    {
+        if (!$this->hasData('note')) {
+            $this->setData('note', (string) $this->connection->fetchOne('select note'));
+        }
+
+        return (string) $this->getData('note');
+    }
+
+    /** Reads one key and sets another: nothing is kept for the next call. */
+    public function other(): string
+    {
+        if ($this->getData('other') === null) {
+            $this->setData('different', (string) $this->connection->fetchOne('select other'));
+        }
+
+        return (string) $this->getData('other');
+    }
+
+    public function _getData(string $key): mixed
+    {
+        return $this->data[$key] ?? null;
+    }
+
+    public function getData(string $key): mixed
+    {
+        return $this->data[$key] ?? null;
+    }
+
+    public function hasData(string $key): bool
+    {
+        return isset($this->data[$key]);
+    }
+
+    public function setData(string $key, mixed $value): self
+    {
+        $this->data[$key] = $value;
+
+        return $this;
+    }
+
+    public function setProduct(Product $product): self
+    {
+        return $this->setData('product', $product);
+    }
+}

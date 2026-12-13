@@ -139,3 +139,18 @@ Of a called method's queries, X-GQL-02 SHALL NOT count those that P-LOOP-12 does
 #### Scenario: Cart of a cart item in a reader
 - **WHEN** the called method runs `$this->cartRepository->get($cartItem->getQuoteId())` on a cart item
 - **THEN** X-GQL-02 reports nothing
+
+### Requirement: X-GQL-02 results kept in the object's data or by the resolver
+X-GQL-02 SHALL NOT count a query of a called method that runs in the body of an `if` on a key of the object's own data (`_getData()`, `getData()` or `hasData()` with a literal key, directly or through a variable) when that body sets the same key (`setData('key', ...)` or `setKey(...)`). It SHALL NOT report a call in the body of an `if` of the resolver that tests a property and assigns it.
+
+#### Scenario: Product kept in the item's data
+- **WHEN** the resolver calls `$item->getProduct()`, and `getProduct()` loads the product only when `$this->_getData('product')` is null and then calls `$this->setProduct($product)`
+- **THEN** X-GQL-02 reports nothing
+
+#### Scenario: Another key set
+- **WHEN** the called method tests `getData('other')` but sets `setData('different', ...)`
+- **THEN** X-GQL-02 reports the call
+
+#### Scenario: Value kept by the resolver
+- **WHEN** `resolve()` runs `if (null === $this->group) { $this->group = $this->reader->read(1); }`
+- **THEN** X-GQL-02 reports nothing

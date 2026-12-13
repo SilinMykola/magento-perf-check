@@ -17,11 +17,11 @@ A resolver that only reads `$value` or formats it is not reported: most resolver
 `$cartRepository->get($cartItem->getQuoteId())` with a cart item (`Magento\Quote\Api\Data\CartItemInterface`) is not reported: the items of a list in a cart share the cart, which the cart query loaded and `QuoteRepository` keeps by id.
 
 The rule also follows a call from the resolver into a method of another class of the analyzed code, one level deep, and reports the call when that method runs such a query, as in `return $this->reader->read($value['entity_id']);` with a `Reader::read()` that runs `fetchOne()`. The call can be `->`, `?->` or `::`. The message names the query and its line in the other file. In the called method, the rule does not count:
-- a result the method keeps for later calls, such as `$this->notes[$id] ??= ...`, unless the resolver calls it on a new object, `new` or a `create()` result;
+- a result the method keeps for later calls, such as `$this->notes[$id] ??= ...`, unless the resolver calls it on a new object, `new` or a `create()` result. This includes a value kept in the object's own data: the body of an `if` on `_getData('product')`, `getData()` or `hasData()` that sets the same key with `setData('product', ...)` or `setProduct(...)`, as Magento's quote and wish list items do for their product, which their collections set for all items at once;
 - a query in a closure that the method returns or stores, or in the fallback of `?:` or `??`;
 - a collection that the method reads from a property or receives as a parameter: Magento loads a collection once. A collection the method makes, through a factory or `new`, counts.
 
-It does not follow a call through an interface or to an abstract method, a call whose receiver may be one of several classes, a method outside the analyzed paths, a method of the resolver's own class or of another resolver on a list field (their queries are reported where they are), or a call that is a query itself, such as `getById()` on a concrete repository.
+A call that the resolver keeps itself, as in `if (null === $this->groupId) { $this->groupId = $this->getCustomerGroup->execute(...); }`, is not reported. It does not follow a call through an interface or to an abstract method, a call whose receiver may be one of several classes, a method outside the analyzed paths, a method of the resolver's own class or of another resolver on a list field (their queries are reported where they are), or a call that is a query itself, such as `getById()` on a concrete repository.
 
 ## Why it hurts performance
 
