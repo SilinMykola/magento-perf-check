@@ -16,6 +16,13 @@ A resolver that only reads `$value` or formats it is not reported: most resolver
 
 `$cartRepository->get($cartItem->getQuoteId())` with a cart item (`Magento\Quote\Api\Data\CartItemInterface`) is not reported: the items of a list in a cart share the cart, which the cart query loaded and `QuoteRepository` keeps by id.
 
+The rule also follows a call from the resolver into a method of another class of the analyzed code, one level deep, and reports the call when that method runs such a query, as in `return $this->reader->read($value['entity_id']);` with a `Reader::read()` that runs `fetchOne()`. The call can be `->`, `?->` or `::`. The message names the query and its line in the other file. In the called method, the rule does not count:
+- a result the method keeps for later calls, such as `$this->notes[$id] ??= ...`, unless the resolver calls it on a new object, `new` or a `create()` result;
+- a query in a closure that the method returns or stores, or in the fallback of `?:` or `??`;
+- a collection that the method reads from a property or receives as a parameter: Magento loads a collection once. A collection the method makes, through a factory or `new`, counts.
+
+It does not follow a call through an interface or to an abstract method, a call whose receiver may be one of several classes, a method outside the analyzed paths, a method of the resolver's own class or of another resolver on a list field (their queries are reported where they are), or a call that is a query itself, such as `getById()` on a concrete repository.
+
 ## Why it hurts performance
 
 GraphQL calls a `ResolverInterface` resolver once per element of the list. A field on `ProductInterface` that loads something runs one query per product of every page: 20 products, 20 queries, for each such field.
@@ -61,8 +68,15 @@ return $this->valueFactory->create(fn () => $this->brandCollector->getName($valu
 - A query memoized in a property, such as `$this->rates ??= $this->collection->getItems()`, runs once but is reported. A query memoized per id runs per distinct id, so that finding is correct when ids repeat rarely.
 - A private method that a deferred closure calls is treated as an ordinary method, so its queries are reported.
 - A resolver on an interface field that a type overrides with its own resolver, when only that type is returned in a list.
+- A called method that runs its query only for some arguments, or keeps results in a way the rule does not see as kept, such as in another object, is reported.
+- `$this->collection->addFieldToFilter(...)->getItems()` on a collection held in a property counts as a collection the method makes, since the rule does not follow a method result back to the property.
+- With [P-LOOP-12](P-LOOP-12.md) also enabled, a resolver that calls such a method inside a loop or an `array_map()` callback is reported by both rules.
 
-Not seen, so unreported: queries in another class that the resolver calls, a `resolve()` inherited from a parent class the schema does not name, and a resolver replaced through a `preference`.
+Not seen, so unreported: a query two calls deep, a call through an interface, a resolver replaced through a `preference`, a `resolve()` inherited from a parent class the schema does not name, and a result kept on an object reached from `$value`, such as `$value['model']`, although that object changes per element.
+
+## How to confirm a finding
+
+Run the same listing query twice on a store with a database query log or a profiler that counts SQL statements: once with the field and once without it, for example with `@include(if: $withField)`. Repeat at page sizes 6, 24 and 48. When the field is N+1, the number of SQL statements with the field grows with the page size, and the difference between the two runs grows with it; without the problem, the difference stays the same.
 
 ## Basis
 

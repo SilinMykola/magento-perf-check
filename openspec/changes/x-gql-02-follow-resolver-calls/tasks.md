@@ -20,8 +20,8 @@
 
 ## 4. Documentation
 
-- [ ] 4.1 `docs/rules/X-GQL-02.md`: what it catches (called methods, one level), known false positives (readers that query only for some ids), "Not seen" (interfaces, `preference`, second level, a kept result on an object reached from `$value`), and a "How to confirm a finding" section (same listing query with the field on and off through `@include(if: $flag)` at page sizes 6, 24, 48; compare the number of SQL statements that grows with the page size; no time or percentage figures); Basis unchanged
-- [ ] 4.2 `docs/rules-ru/X-GQL-02.md` in sync with 4.1; verify `composer test` (docs tests) passes
+- [x] 4.1 `docs/rules/X-GQL-02.md`: what it catches (called methods, one level), known false positives (readers that query only for some ids), "Not seen" (interfaces, `preference`, second level, a kept result on an object reached from `$value`), and a "How to confirm a finding" section (same listing query with the field on and off through `@include(if: $flag)` at page sizes 6, 24, 48; compare the number of SQL statements that grows with the page size; no time or percentage figures); Basis unchanged
+- [x] 4.2 `docs/rules-ru/X-GQL-02.md` in sync with 4.1; verify `composer test` (docs tests) passes
 - [ ] 4.3 `CHANGELOG.md` entry under Unreleased, Changed: X-GQL-02 also reports queries in a method the resolver calls; no performance numbers
 
 ## 5. Verification
