@@ -78,17 +78,21 @@ final class LoopCallQueryRule implements Rule
     }
 
     /**
-     * Lines of each method whose result is kept for later calls, by self::key(); with $inData, also
-     * what the method keeps in its object's data, which X-GQL-02 counts.
+     * Lines of each method whose result is kept for later calls, by self::key(). X-GQL-02 also asks for
+     * what a method keeps in its object's data ('keptInData') and for what it keeps once, not per key ('keptOnce').
      *
+     * @param list<'kept'|'keptOnce'|'keptInData'> $lists
      * @return array<string, list<array{int, int}>>
      */
-    public static function keptRanges(CollectedDataNode $node, bool $inData = false): array
+    public static function keptRanges(CollectedDataNode $node, array $lists = ['kept']): array
     {
         $kept = [];
         foreach ($node->get(MemoizingMethodCollector::class) as $methods) {
             foreach ($methods as $method) {
-                $kept[self::key($method['class'], $method['method'])] = $inData ? [...$method['kept'], ...$method['keptInData']] : $method['kept'];
+                $key = self::key($method['class'], $method['method']);
+                foreach ($lists as $list) {
+                    $kept[$key] = [...$kept[$key] ?? [], ...$method[$list]];
+                }
             }
         }
 

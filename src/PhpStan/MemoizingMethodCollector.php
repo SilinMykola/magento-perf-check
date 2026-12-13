@@ -20,11 +20,13 @@ use PHPStan\Node\InClassMethodNode;
  * - the body of an `if` that reads a property and assigns it (a lazy getter);
  * - the value assigned to a property after an `if` on that property that returns early.
  * An append, `$this->log[] = ...`, keeps nothing for a later call.
+ * `keptOnce`, for X-GQL-02 only: the ranges of `kept` that keep one value, not one per key
+ * (`$this->product ??= ...`, not `$this->products[$id] = ...`).
  * `keptInData`, for X-GQL-02 only: the body of an `if` on a key of the object's own data (`_getData()`,
  * `getData()` or `hasData()` with a literal key, directly or through a variable) that sets that key
  * (`setData('key', ...)` or `setKey(...)`), as Magento's quote and wish list items keep their product.
  *
- * @implements Collector<InClassMethodNode, array{class: string, method: string, kept: list<array{int, int}>, keptInData: list<array{int, int}>}>
+ * @implements Collector<InClassMethodNode, array{class: string, method: string, kept: list<array{int, int}>, keptOnce: list<array{int, int}>, keptInData: list<array{int, int}>}>
  */
 final class MemoizingMethodCollector implements Collector
 {
@@ -44,16 +46,21 @@ final class MemoizingMethodCollector implements Collector
         $stmts = $method->stmts ?? [];
 
         $kept = [];
+        $keptOnce = [];
         $returnsEarly = [];
         foreach ($finder->findInstanceOf($stmts, Stmt\If_::class) as $if) {
             $read = self::readProperties($if->cond);
             if ($read === [] || $if->stmts === []) {
                 continue;
             }
-            $assigns = $finder->findFirst($if->stmts, static fn (Node $node): bool => $node instanceof Expr\Assign
-                && isset($read[(string) self::property($node->var, null)])) !== null;
-            if ($assigns) {
-                $kept[] = [$if->stmts[0]->getStartLine(), $if->stmts[count($if->stmts) - 1]->getEndLine()];
+            $assign = $finder->findFirst($if->stmts, static fn (Node $node): bool => $node instanceof Expr\Assign
+                && isset($read[(string) self::property($node->var, null)]));
+            if ($assign instanceof Expr\Assign) {
+                $range = [$if->stmts[0]->getStartLine(), $if->stmts[count($if->stmts) - 1]->getEndLine()];
+                $kept[] = $range;
+                if (!$assign->var instanceof Expr\ArrayDimFetch) {
+                    $keptOnce[] = $range;
+                }
             } elseif ($finder->findFirstInstanceOf($if->stmts, Stmt\Return_::class) !== null) {
                 $returnsEarly += $read;
             }
@@ -70,6 +77,9 @@ final class MemoizingMethodCollector implements Collector
                 : $assign instanceof Expr\AssignOp\Coalesce || isset($returnsEarly[$property]);
             if ($keeps) {
                 $kept[] = [$assign->expr->getStartLine(), $assign->expr->getEndLine()];
+                if (!$target instanceof Expr\ArrayDimFetch) {
+                    $keptOnce[] = [$assign->expr->getStartLine(), $assign->expr->getEndLine()];
+                }
             }
         }
 
@@ -77,7 +87,7 @@ final class MemoizingMethodCollector implements Collector
 
         return $kept === [] && $keptInData === []
             ? null
-            : ['class' => $class->getName(), 'method' => $method->name->toString(), 'kept' => $kept, 'keptInData' => $keptInData];
+            : ['class' => $class->getName(), 'method' => $method->name->toString(), 'kept' => $kept, 'keptOnce' => $keptOnce, 'keptInData' => $keptInData];
     }
 
     /**

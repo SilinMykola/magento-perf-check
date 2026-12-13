@@ -574,6 +574,32 @@ final class ViaMemoInResolver implements ResolverInterface
     }
 }
 
+/** Kept per id: one query per distinct id, so one per element. */
+final class ViaMemoPerIdInResolver implements ResolverInterface
+{
+    /** @var array<int, string> */
+    private array $names = [];
+
+    public function __construct(private readonly Reader\NoteReader $reader)
+    {
+    }
+
+    /** @param array{id: int} $value */
+    public function resolve(array $value): string
+    {
+        return $this->names[$value['id']] ??= $this->reader->read($value['id']);
+    }
+
+    public function lazily(int $id): string
+    {
+        if (!isset($this->names[$id])) {
+            $this->names[$id] = $this->reader->read($id);
+        }
+
+        return $this->names[$id];
+    }
+}
+
 namespace Acme\Promo\Reader;
 
 use Magento\Catalog\Api\ProductRepositoryInterface;

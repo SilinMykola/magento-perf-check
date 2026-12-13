@@ -29,7 +29,9 @@ final class ResolverCallQueryRule implements Rule
 
     public function processNode(Node $node, Scope $scope): array
     {
-        $kept = LoopCallQueryRule::keptRanges($node, true);
+        $kept = LoopCallQueryRule::keptRanges($node, ['kept', 'keptInData']);
+        // A value kept per key, `$this->names[$id] ??= ...`, still runs once per element.
+        $keptByResolver = LoopCallQueryRule::keptRanges($node, ['keptOnce']);
         $queries = [];
         // Keyed by file, so the two lists are read one after the other, not merged.
         foreach ([$node->get(QueryCallCollector::class), $node->get(CollectionForeachCollector::class)] as $files) {
@@ -46,7 +48,7 @@ final class ResolverCallQueryRule implements Rule
         foreach ($node->get(ResolverCallCollector::class) as $file => $calls) {
             foreach ($calls as $call) {
                 // A call that the resolver itself keeps for later elements, as in `if (null === $this->group) { $this->group = ...; }`.
-                if (LoopCallQueryRule::inside($call['line'], $kept[$call['caller']] ?? [])) {
+                if (LoopCallQueryRule::inside($call['line'], $keptByResolver[$call['caller']] ?? [])) {
                     continue;
                 }
                 $key = LoopCallQueryRule::key($call['class'], $call['method']);

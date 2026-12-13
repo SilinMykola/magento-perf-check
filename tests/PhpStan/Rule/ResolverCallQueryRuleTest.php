@@ -52,7 +52,9 @@ final class ResolverCallQueryRuleTest extends RuleTestCase
             [self::message('StaticReader::read', 'via_static_call', $fetchOne, 419), 260],
             [self::message('NoteReader::read', 'via_nullsafe', $fetchOne, 334), 272],
             // getProduct() and note() keep their result in the model's data; other() sets another key.
-            [self::message('DataItem::other', 'via_data_getter', $fetchOne, 619), 555],
+            [self::message('DataItem::other', 'via_data_getter', $fetchOne, 645), 555],
+            [self::message('NoteReader::read', 'via_memo_per_id', $fetchOne, 334), 590],
+            [self::message('NoteReader::read', 'via_memo_per_id', $fetchOne, 334), 596],
         ]);
     }
 

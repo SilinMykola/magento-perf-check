@@ -29,8 +29,8 @@
 - [x] 5.1 `composer test`, `bin/test-phpstan1`, `composer analyse`, `openspec validate --specs` and `openspec validate x-gql-02-follow-resolver-calls` all pass
 - [x] 5.1a After the first calibration (8 TP, 14 TP-low, 21 FP): fixtures, code, mutations for results kept in the object's data and for a call the resolver keeps itself
 - [x] 5.2 Calibration: X-GQL-02 findings on the whole corpus and the private stores before and after (one run at a time, niced); read and grade every added or removed finding; a previously graded `TP` that disappears stops the change until explained; record run time and memory of the largest store before and after
-- [ ] 5.3 Independent review of the whole diff; resolve its findings
-- [ ] 5.4 X-GQL-02 stays experimental; no release, no push
+- [x] 5.3 Independent review of the whole diff; resolve its findings
+- [x] 5.4 X-GQL-02 stays experimental; no release, no push
 
 ## Workflow follow-up
 

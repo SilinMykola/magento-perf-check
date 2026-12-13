@@ -55,7 +55,7 @@ final class ResolverCallCollector implements Collector
         }
 
         return [
-            'class' => $method->getDeclaringClass()->getName(),
+            'class' => $declaring,
             'method' => $method->getName(),
             'line' => $node->getStartLine(),
             'field' => $field,
