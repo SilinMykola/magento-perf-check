@@ -18,7 +18,7 @@ use Silin\MagentoPerfCheck\PhpStan\Rule\ResolverCollectionLoopRule;
  * A foreach in a closure counts only when the closure runs in the method's own loop, and a foreach
  * over a collection call that QueryCallCollector records is left out.
  *
- * @implements Collector<Foreach_, array{class: string, method: string, query: string, line: int, file: string, list: bool, loop: bool, resolver: bool}>
+ * @implements Collector<Foreach_, array{class: string, method: string, query: string, line: int, file: string, list: bool, loop: bool, resolver: bool, http: bool}>
  */
 final class CollectionForeachCollector implements Collector
 {
@@ -56,6 +56,7 @@ final class CollectionForeachCollector implements Collector
             'list' => false,
             'loop' => false,
             'resolver' => true,
+            'http' => false,
         ];
     }
 }

@@ -58,6 +58,19 @@ final class ResolverCallQueryRuleTest extends RuleTestCase
         ]);
     }
 
+    public function testMethodsThatMakeHttpRequests(): void
+    {
+        // The request kept in a property (cached()) is left out.
+        $this->analyse([__DIR__ . '/../Fixtures/resolver-http-request.php'], [
+            [
+                '[X-GQL-02] Acme\Promo\Api\StockApi::fetch() makes an HTTP request in the resolver of ProductInterface.http_via_api, '
+                . 'a field on a type returned inside a list: it calls GuzzleHttp\ClientInterface::request() on line 106 of resolver-http-request.php, '
+                . 'one request per list element. Implement BatchResolverInterface, or collect the ids and load them once in a deferred value.',
+                63,
+            ],
+        ]);
+    }
+
     public function testCallsAfterTheParentValueAndOnItemsInALoop(): void
     {
         // The reader call follows a return of the value the parent filled; getProduct() keeps the product in each item's data.

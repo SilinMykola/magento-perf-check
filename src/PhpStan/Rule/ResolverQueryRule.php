@@ -55,9 +55,11 @@ final class ResolverQueryRule implements Rule
             return [];
         }
         $class = $this->queries->resolverQuery($node, $scope);
-        $query = $class === null ? null : QueryCall::label($node, $class);
+        $http = $class === null ? $this->queries->httpRequest($node, $scope) : null;
+        $queried = $class ?? $http;
+        $query = $queried === null ? null : QueryCall::label($node, $queried);
 
-        return $query === null ? [] : [self::error($query, $field)];
+        return $query === null ? [] : [self::error($query, $field, $http !== null)];
     }
 
     /**
@@ -79,14 +81,28 @@ final class ResolverQueryRule implements Rule
         return $index->get()->listFieldResolvedBy((string) $class?->getName());
     }
 
-    public static function error(string $query, string $field): IdentifierRuleError
+    public static function error(string $query, string $field, bool $http = false): IdentifierRuleError
     {
         return RuleErrorBuilder::message(sprintf(
-            '[%s] %s runs a query in the resolver of %s, a field on a type returned inside a list: one query per list element. %s',
+            '[%s] %s %s in the resolver of %s, a field on a type returned inside a list: one %s per list element. %s',
             self::ID,
             $query,
+            self::words($http)['does'],
             $field,
+            self::words($http)['unit'],
             self::ADVICE,
         ))->identifier(self::IDENTIFIER)->build();
+    }
+
+    /**
+     * The words of a message for a query or a request.
+     *
+     * @return array{does: string, runs: string, unit: string}
+     */
+    public static function words(bool $http): array
+    {
+        return $http
+            ? ['does' => 'makes an HTTP request', 'runs' => 'calls', 'unit' => 'request']
+            : ['does' => 'runs a query', 'runs' => 'runs', 'unit' => 'query'];
     }
 }

@@ -57,6 +57,29 @@ final class ResolverQueryRuleTest extends RuleTestCase
         ]);
     }
 
+    public function testHttpRequestsOfEachClient(): void
+    {
+        // setHeaders(), getBody() and the asynchronous calls send nothing that blocks the element.
+        $this->analyse([__DIR__ . '/../Fixtures/resolver-http-request.php'], [
+            [$this->request('Magento\\Framework\\HTTP\\Client\\Curl::get()'), 33],
+            [$this->request('Magento\\Framework\\HTTP\\Client\\Curl::post()'), 34],
+            [$this->request('Laminas\\Http\\Client::send()'), 36],
+            [$this->request('Laminas\\Http\\Client::dispatch()'), 37],
+            [$this->request('GuzzleHttp\\ClientInterface::send()'), 38],
+            [$this->request('GuzzleHttp\\ClientInterface::request()'), 39],
+            [$this->request('GuzzleHttp\\Client::get()'), 41],
+            [$this->request('GuzzleHttp\\Client::post()'), 42],
+            [$this->request('GuzzleHttp\\Client::head()'), 43],
+            [$this->request('GuzzleHttp\\Client::put()'), 44],
+            [$this->request('GuzzleHttp\\Client::patch()'), 45],
+            [$this->request('GuzzleHttp\\Client::delete()'), 46],
+            [$this->request('Psr\\Http\\Client\\ClientInterface::sendRequest()'), 48],
+            [$this->request('Magento\\Framework\\HTTP\\Adapter\\Curl::read()'), 49],
+            [$this->request('Magento\\Framework\\HTTP\\Adapter\\Curl::multiRequest()'), 50],
+            [$this->request('Acme\\Promo\\Api\\WrappedCurl::get()', 'http_wrapped'), 88],
+        ]);
+    }
+
     public function testQueriesAfterReturningTheValueTheParentFilled(): void
     {
         $fetchOne = 'Magento\Framework\DB\Adapter\AdapterInterface::fetchOne()';
@@ -70,6 +93,16 @@ final class ResolverQueryRuleTest extends RuleTestCase
             [$this->message($fetchOne, 'ProductInterface.prefilled_in_args'), 125],
             [$this->message($fetchOne, 'ProductInterface.prefilled_with_other_check'), 171],
         ]);
+    }
+
+    private function request(string $call, string $field = 'http_each'): string
+    {
+        return sprintf(
+            '[X-GQL-02] %s makes an HTTP request in the resolver of ProductInterface.%s, a field on a type returned inside a list: one request per list element. '
+            . 'Implement BatchResolverInterface, or collect the ids and load them once in a deferred value.',
+            $call,
+            $field,
+        );
     }
 
     private function message(string $query, string $field): string

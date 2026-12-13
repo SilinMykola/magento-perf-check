@@ -24,6 +24,15 @@ final class QueryCall
     private const ADAPTER_QUERIES = ['query', 'fetchall', 'fetchrow', 'fetchone', 'fetchcol', 'fetchpairs', 'fetchassoc'];
     private const CART_REPOSITORY = 'Magento\Quote\Api\CartRepositoryInterface';
     private const CART_ITEM = 'Magento\Quote\Api\Data\CartItemInterface';
+    /** Client type => the methods that send a request and wait for the response. */
+    private const HTTP_REQUESTS = [
+        'Magento\Framework\HTTP\ClientInterface' => ['get', 'post'],
+        'Magento\Framework\HTTP\Adapter\Curl' => ['read', 'multirequest'],
+        'Laminas\Http\Client' => ['send', 'dispatch'],
+        'GuzzleHttp\ClientInterface' => ['send', 'request'],
+        'GuzzleHttp\Client' => ['get', 'head', 'put', 'post', 'patch', 'delete'],
+        'Psr\Http\Client\ClientInterface' => ['sendrequest'],
+    ];
 
     private readonly MagentoTypes $types;
 
@@ -127,6 +136,22 @@ final class QueryCall
         }
 
         return $this->types->repository($type);
+    }
+
+    /** X-GQL-02: the class of a call that makes a synchronous HTTP request. */
+    public function httpRequest(MethodCall $call, Scope $scope): ?string
+    {
+        $method = self::method($call);
+        foreach (self::HTTP_REQUESTS as $client => $methods) {
+            if (in_array($method, $methods, true)) {
+                $class = $this->types->subtypeOf($scope->getType($call->var), $client);
+                if ($class !== null) {
+                    return $class;
+                }
+            }
+        }
+
+        return null;
     }
 
     /** The class of a call that runs the query of a database collection. */

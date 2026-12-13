@@ -66,16 +66,20 @@ final class ResolverCallQueryRule implements Rule
                 if ($query === null) {
                     continue;
                 }
+                $words = ResolverQueryRule::words($query['http']);
                 $errors[] = RuleErrorBuilder::message(sprintf(
-                    '[%s] %s::%s() runs a query in the resolver of %s, a field on a type returned inside a list: '
-                    . 'it runs %s on line %d of %s, one query per list element. %s',
+                    '[%s] %s::%s() %s in the resolver of %s, a field on a type returned inside a list: '
+                    . 'it %s %s on line %d of %s, one %s per list element. %s',
                     ResolverQueryRule::ID,
                     $query['class'],
                     $query['method'],
+                    $words['does'],
                     $call['field'],
+                    $words['runs'],
                     $query['query'],
                     $query['line'],
                     $query['file'],
+                    $words['unit'],
                     ResolverQueryRule::ADVICE,
                 ))->identifier(ResolverQueryRule::IDENTIFIER)->file($file)->line($call['line'])->build();
             }

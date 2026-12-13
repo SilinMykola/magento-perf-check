@@ -41,7 +41,9 @@ final class ResolverCallCollector implements Collector
             return null;
         }
         $field = ResolverQueryRule::listField($node, $scope, $this->index);
-        if ($field === null || ($node instanceof Expr\MethodCall && $this->queries->resolverQuery($node, $scope) !== null)) {
+        if ($field === null || ($node instanceof Expr\MethodCall
+            && ($this->queries->resolverQuery($node, $scope) ?? $this->queries->httpRequest($node, $scope)) !== null)
+        ) {
             return null;
         }
         $class = LoopCallCollector::receiver($node, $scope, $this->reflectionProvider);

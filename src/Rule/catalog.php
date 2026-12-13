@@ -114,8 +114,9 @@ return [
         $a('https://developer.adobe.com/commerce/php/development/cache/page/public-content', '"Context variables should not be specific to individual users", because each value yields a separate cached copy.'),
         $b('lib/internal/Magento/Framework/App/Http/Context.php#L107-L135', 'Every non-default value goes into the vary string of the page cache key.'),
     ], ['magentoPerf.httpContextUserValue' => null]),
-    new RuleDefinition('X-GQL-02', 'Database query in a resolver of a field on a type returned inside a list', Severity::Warning, RuleStatus::Experimental, [
+    new RuleDefinition('X-GQL-02', 'Database query or HTTP request in a resolver of a field on a type returned inside a list', Severity::Warning, RuleStatus::Experimental, [
         $a('https://developer.adobe.com/commerce/webapi/graphql/develop/resolvers', '"We recommend using batch resolvers for queries because they improve performance"; loading related products per product "would be expensive performance-wise".'),
+        $a('https://experienceleague.adobe.com/en/docs/commerce-learn/tutorials/orders/checking-inventory-status', '"Doing a real-time inventory check to an external system is risky"; asks "What happens to the response time under load".'),
     ], ['magentoPerf.resolverQuery' => null]),
     new RuleDefinition('P-FPC-05', 'No-cache or private headers on cacheable requests', Severity::Warning, RuleStatus::Default, [
         $b('app/code/Magento/PageCache/etc/varnish6.vcl#L191-L200', 'Varnish does not cache responses marked no-cache or private.'),

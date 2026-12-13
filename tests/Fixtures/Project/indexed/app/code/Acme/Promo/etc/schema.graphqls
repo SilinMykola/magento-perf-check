@@ -52,4 +52,8 @@ interface ProductInterface {
     prefilled_in_args: String @resolver(class: "Acme\\Promo\\Resolver\\PrefilledInArgs")
     new_item: String @resolver(class: "Acme\\Promo\\Resolver\\NewItem")
     prefilled_with_other_check: String @resolver(class: "Acme\\Promo\\Resolver\\PrefilledWithOtherCheck")
+    http_each: String @resolver(class: "Acme\\Promo\\Resolver\\HttpEach")
+    http_via_api: String @resolver(class: "Acme\\Promo\\Resolver\\HttpViaApi")
+    http_via_kept_api: String @resolver(class: "Acme\\Promo\\Resolver\\HttpViaKeptApi")
+    http_wrapped: String @resolver(class: "Acme\\Promo\\Resolver\\HttpWrapped")
 }

@@ -61,7 +61,7 @@ These are not in the default set: calibration measured them below their precisio
 | [P-DI-02](rules/P-DI-02.md) | Constructor does more than assign dependencies | warning | A |
 | [P-FPC-02](rules/P-FPC-02.md) | Block or view model reads customer data from the session | warning | A, B |
 | [P-FPC-03](rules/P-FPC-03.md) | Value specific to a visitor or a moment in the HTTP context | error | A, B |
-| [X-GQL-02](rules/X-GQL-02.md) | Database query in a resolver of a field on a type returned inside a list | warning | A |
+| [X-GQL-02](rules/X-GQL-02.md) | Database query or HTTP request in a resolver of a field on a type returned inside a list | warning | A |
 | [P-LOOP-04](rules/P-LOOP-04.md) | Product URL built inside a loop without addUrlRewrite() | warning | B |
 | [P-LOOP-06](rules/P-LOOP-06.md) | getAttributeText() or the table source getOptionText() inside a loop | warning | B |
 | [P-COL-03](rules/P-COL-03.md) | addAttributeToSelect('*') on an EAV collection | info | B |
