@@ -24,6 +24,17 @@ Run with --verbose for the message of each finding, or use --format=json.
 
 Real output on two published modules (`magefan/module-community` 2.4.9 and `mollie/magento2` 3.2.0); both findings were confirmed by reading the code during [calibration](docs/calibration.md). In a terminal the report is colored and each rule ID is a link to its page; `--verbose` adds the message of each finding, which says what to change.
 
+## Features
+
+- **PHP rules that know types**: built on PHPStan 1.12 and 2.x, so a rule sees a collection, a repository or a session, not just a method name.
+- **XML and Full Page Cache rules**: layout, `events.xml`, `di.xml`, `.graphqls`, queues, cron, indexers and `db_schema.xml`.
+- **Storefront templates and JavaScript**, for Luma and Hyvä themes.
+- **Upgrade checks**: code that breaks on a newer Magento release, with `--target-version` ([upgrade rules](docs/configuration.md#upgrade-rules)).
+- **Store settings** locked in `app/etc/config.php` (experimental, off by default).
+- **A source behind every rule**: each finding links to a rule page with its sources ([rule catalog](docs/rules.md)); every rule of the default set rests on official Adobe documentation or core code and was [calibrated](docs/calibration.md) on real modules.
+- **CI ready**: table, JSON, SARIF, Checkstyle and GitHub annotations ([CI](docs/ci.md)), exit codes, and a [baseline](docs/baseline.md) that reports only new findings.
+- **Read-only**: needs the project's `composer install`, but no database, container or running store.
+
 ## Quick start
 
 ```sh
