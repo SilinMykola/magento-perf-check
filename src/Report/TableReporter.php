@@ -141,7 +141,12 @@ final class TableReporter implements Reporter
 
     private function paint(string $text, string $code): string
     {
-        return $this->ansi && $code !== '' ? "\e[" . $code . 'm' . $text . "\e[0m" : $text;
+        return self::ansi($this->ansi, $text, $code);
+    }
+
+    public static function ansi(bool $on, string $text, string $code): string
+    {
+        return $on && $code !== '' ? "\e[" . $code . 'm' . $text . "\e[0m" : $text;
     }
 
     /**

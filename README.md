@@ -32,7 +32,7 @@ Real output on two published modules (`magefan/module-community` 2.4.9 and `moll
 - **Upgrade checks**: code that breaks on a newer Magento release, with `--target-version` ([upgrade rules](docs/configuration.md#upgrade-rules)).
 - **Store settings** locked in `app/etc/config.php` (experimental, off by default).
 - **A source behind every rule**: each finding links to a rule page with its sources ([rule catalog](docs/rules.md)); every rule of the default set rests on official Adobe documentation or core code and was [calibrated](docs/calibration.md) on real modules.
-- **CI ready**: table, JSON, SARIF, Checkstyle and GitHub annotations ([CI](docs/ci.md)), exit codes, and a [baseline](docs/baseline.md) that reports only new findings.
+- **CI ready**: table, JSON, SARIF, Checkstyle and GitHub annotations ([CI](docs/ci.md)), exit codes, a [baseline](docs/baseline.md) that reports only new findings, and `--compare` of two saved reports: findings per rule family before and after, resolved and new.
 - **Read-only**: needs the project's `composer install`, but no database, container or running store.
 
 ## Quick start

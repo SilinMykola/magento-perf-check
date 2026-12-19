@@ -7,6 +7,7 @@ namespace Silin\MagentoPerfCheck\Tests\Unit\Cli;
 use Silin\MagentoPerfCheck\Cli\Options;
 use Silin\MagentoPerfCheck\Cli\UsageException;
 use Silin\MagentoPerfCheck\Rule\Severity;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class OptionsTest extends TestCase
@@ -166,5 +167,135 @@ final class OptionsTest extends TestCase
         $this->expectException(UsageException::class);
 
         Options::fromArgv(["--project=" . $this->project(), "--baseline=b.json", "--output=./b.json"], sys_get_temp_dir());
+    }
+
+    public function testCompareFilesAreRelativeToWorkingDirectory(): void
+    {
+        $options = Options::fromArgv(['--compare=before.json,/abs/after.json'], '/work/dir');
+
+        self::assertSame(['/work/dir/before.json', '/abs/after.json'], $options->compareFiles);
+    }
+
+    public function testCompareIsNullByDefault(): void
+    {
+        self::assertNull(Options::fromArgv([], $this->project())->compareFiles);
+    }
+
+    public function testCompareDoesNotCheckTheProject(): void
+    {
+        // __DIR__ has no app/etc: an analysis run from here would fail.
+        $options = Options::fromArgv(['--compare=a.json,b.json'], __DIR__);
+
+        self::assertSame(__DIR__, $options->projectRoot);
+        self::assertSame('table', $options->format);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function wrongNumberOfCompareFiles(): array
+    {
+        return [
+            'one file' => ['--compare=a.json'],
+            'three files' => ['--compare=a.json,b.json,c.json'],
+            'empty value' => ['--compare='],
+            'empty first name' => ['--compare=,b.json'],
+            'empty second name' => ['--compare=a.json,'],
+        ];
+    }
+
+    #[DataProvider('wrongNumberOfCompareFiles')]
+    public function testCompareNeedsTwoFiles(string $argument): void
+    {
+        $this->expectException(UsageException::class);
+        $this->expectExceptionMessage('--compare needs two report files: --compare=<before.json>,<after.json>.');
+
+        Options::fromArgv([$argument], __DIR__);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function analysisOptions(): array
+    {
+        return [
+            'project' => ['--project=/x', '--project'],
+            'paths' => ['--paths=app/code', '--paths'],
+            'format' => ['--format=json', '--format'],
+            'fail-on' => ['--fail-on=warning', '--fail-on'],
+            'memory-limit' => ['--memory-limit=1G', '--memory-limit'],
+            'config' => ['--config=c.neon', '--config'],
+            'baseline' => ['--baseline=b.json', '--baseline'],
+            'generate-baseline' => ['--generate-baseline=b.json', '--generate-baseline'],
+            'target-version' => ['--target-version=2.4.9', '--target-version'],
+            'include-tests' => ['--include-tests', '--include-tests'],
+        ];
+    }
+
+    #[DataProvider('analysisOptions')]
+    public function testCompareRejectsAnalysisOptions(string $argument, string $name): void
+    {
+        $this->expectException(UsageException::class);
+        $this->expectExceptionMessage($name . ' cannot be used with --compare.');
+
+        Options::fromArgv(['--compare=a.json,b.json', $argument], __DIR__);
+    }
+
+    public function testCompareAllowsOutputColorAndVerbose(): void
+    {
+        $options = Options::fromArgv(['--compare=a.json,b.json', '--output=diff.txt', '--color=never', '-v'], '/work/dir');
+
+        self::assertSame('/work/dir/diff.txt', $options->outputFile);
+        self::assertSame('never', $options->color);
+        self::assertTrue($options->verbose);
+        self::assertSame(['/work/dir/a.json', '/work/dir/b.json'], $options->compareFiles);
+
+        $options = Options::fromArgv(['--compare=a.json,b.json', '--color', '--verbose'], '/work/dir');
+
+        self::assertSame('always', $options->color);
+        self::assertTrue($options->verbose);
+    }
+
+    public function testCompareValidatesColor(): void
+    {
+        $this->expectException(UsageException::class);
+        $this->expectExceptionMessage('--color must be one of: auto, always, never.');
+
+        Options::fromArgv(['--compare=a.json,b.json', '--color=yes'], __DIR__);
+    }
+
+    public function testCompareRejectsEmptyOutput(): void
+    {
+        $this->expectException(UsageException::class);
+        $this->expectExceptionMessage('--output needs a file name.');
+
+        Options::fromArgv(['--compare=a.json,b.json', '--output='], __DIR__);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function reportFileNames(): array
+    {
+        return ['before' => ['a.json'], 'after' => ['./b.json']];
+    }
+
+    #[DataProvider('reportFileNames')]
+    public function testCompareOutputCannotOverwriteAReport(string $output): void
+    {
+        $this->expectException(UsageException::class);
+        $this->expectExceptionMessage('--output must not be a --compare file.');
+
+        Options::fromArgv(['--compare=a.json,b.json', '--output=' . $output], sys_get_temp_dir());
+    }
+
+    public function testHelpWinsOverCompare(): void
+    {
+        self::assertTrue(Options::fromArgv(['--compare=a', '--paths=x', '--help'], __DIR__)->help);
+    }
+
+    public function testHelpShowsCompare(): void
+    {
+        self::assertStringContainsString('--compare=<before>,<after>', Options::usage());
     }
 }
