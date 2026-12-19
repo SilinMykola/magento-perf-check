@@ -7,7 +7,11 @@ namespace Silin\MagentoPerfCheck\Tests\Integration;
 use FilesystemIterator;
 use Silin\MagentoPerfCheck\Cli\Application;
 use Silin\MagentoPerfCheck\PhpStan\Runner\PhpStanRunner;
+use Silin\MagentoPerfCheck\Report\AnalysisResult;
+use Silin\MagentoPerfCheck\Report\Finding;
+use Silin\MagentoPerfCheck\Report\JsonReporter;
 use Silin\MagentoPerfCheck\Rule\RuleRegistry;
+use Silin\MagentoPerfCheck\Rule\Severity;
 use Silin\MagentoPerfCheck\Version;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -372,5 +376,94 @@ final class ApplicationTest extends TestCase
             ['T-01 app/code/Acme/Tpl/view/frontend/templates/list.phtml:9'],
             array_map(static fn (array $f): string => sprintf('%s %s:%d', $f['ruleId'], $f['file'], $f['line']), $report['findings']),
         );
+    }
+
+    /**
+     * Writes before.json (three P-LOOP-01) and after.json (one) into a new directory that is not a Magento project.
+     */
+    private function comparisonDir(): string
+    {
+        $dir = sys_get_temp_dir() . '/mpc-compare-' . getmypid();
+        @mkdir($dir);
+        foreach (['before.json' => 3, 'after.json' => 1] as $name => $count) {
+            $findings = [];
+            for ($i = 1; $i <= $count; ++$i) {
+                $findings[] = new Finding('P-LOOP-01', Severity::Error, sprintf('f%d.php', $i), 10, 'repo get in loop');
+            }
+            file_put_contents($dir . '/' . $name, (new JsonReporter(new RuleRegistry()))->render(new AnalysisResult($findings, [], '/shop', ['app/code'], 0.1)));
+        }
+
+        return $dir;
+    }
+
+    private function removeDir(string $dir): void
+    {
+        array_map('unlink', glob($dir . '/*') ?: []);
+        @rmdir($dir);
+    }
+
+    /**
+     * @param list<string> $argv
+     * @return array{int, string, string}
+     */
+    private function runCompare(array $argv, string $cwd): array
+    {
+        $stdout = fopen('php://memory', 'w+');
+        $stderr = fopen('php://memory', 'w+');
+        self::assertIsResource($stdout);
+        self::assertIsResource($stderr);
+
+        // A PHPStan that crashes: the test fails if the command analyzes anything.
+        $runner = new PhpStanRunner(new RuleRegistry(), __DIR__ . '/../Fixtures/Project/crashing-phpstan.php');
+        $exitCode = (new Application($runner, $stdout, $stderr))->run($argv, $cwd);
+        rewind($stdout);
+        rewind($stderr);
+
+        return [$exitCode, (string) stream_get_contents($stdout), (string) stream_get_contents($stderr)];
+    }
+
+    public function testCompareTwoReportsPrintsTheComparisonWithoutAnalysis(): void
+    {
+        $dir = $this->comparisonDir();
+        try {
+            [$exitCode, $stdout, $stderr] = $this->runCompare(['--compare=before.json,after.json'], $dir);
+
+            self::assertSame('', $stderr);
+            self::assertSame(Application::EXIT_CLEAN, $exitCode);
+            self::assertMatchesRegularExpression('/^P-LOOP +3 +1 +-2$/m', $stdout);
+            self::assertStringContainsString('Resolved (2):', $stdout);
+            self::assertStringContainsString('New (0):', $stdout);
+        } finally {
+            $this->removeDir($dir);
+        }
+    }
+
+    public function testCompareWritesTheComparisonToAFile(): void
+    {
+        $dir = $this->comparisonDir();
+        try {
+            [$exitCode, $stdout, $stderr] = $this->runCompare(['--compare=before.json,after.json', '--output=diff.txt'], $dir);
+
+            self::assertSame('', $stderr);
+            self::assertSame(Application::EXIT_CLEAN, $exitCode);
+            self::assertMatchesRegularExpression('/^P-LOOP +3 +1 +-2$/m', (string) file_get_contents($dir . '/diff.txt'));
+            self::assertSame("Comparison written to {$dir}/diff.txt: 2 resolved, 0 new.\n", $stdout);
+        } finally {
+            $this->removeDir($dir);
+        }
+    }
+
+    public function testCompareWithAMissingReportExitsWithTwoAndNamesTheFile(): void
+    {
+        $dir = $this->comparisonDir();
+        try {
+            [$exitCode, $stdout, $stderr] = $this->runCompare(['--compare=before.json,missing.json'], $dir);
+
+            self::assertSame(Application::EXIT_ERROR, $exitCode);
+            self::assertSame('', $stdout);
+            self::assertStringContainsString('missing.json', $stderr);
+        } finally {
+            $this->removeDir($dir);
+        }
     }
 }

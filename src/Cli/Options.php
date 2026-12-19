@@ -18,6 +18,7 @@ final class Options
      * @param list<string> $paths relative to the project root
      * @param bool $pathsGiven whether --paths was on the command line (it then wins over the configuration file)
      * @param ?string $configFile absolute path of the configuration file to read, if any
+     * @param array{string, string}|null $compareFiles absolute paths of the before and after reports of --compare
      */
     public function __construct(
         public readonly string $projectRoot,
@@ -36,6 +37,7 @@ final class Options
         public readonly ?MagentoVersion $targetVersion = null,
         public readonly bool $verbose = false,
         public readonly string $color = 'auto',
+        public readonly ?array $compareFiles = null,
     ) {
     }
 
@@ -64,10 +66,51 @@ final class Options
                 $values['verbose'] = '1';
                 continue;
             }
-            if (preg_match('/^--(project|paths|format|fail-on|memory-limit|config|baseline|generate-baseline|output|target-version|color)=(.*)$/s', $argument, $m) !== 1) {
+            if (preg_match('/^--(project|paths|format|fail-on|memory-limit|config|baseline|generate-baseline|output|target-version|color|compare)=(.*)$/s', $argument, $m) !== 1) {
                 throw new UsageException(sprintf('Unknown argument "%s". Run with --help for usage.', $argument));
             }
             $values[$m[1]] = $m[2];
+        }
+
+        $inCwd = static fn (string $file): string => str_starts_with($file, '/') ? $file : $cwd . '/' . $file;
+        foreach (['baseline', 'generate-baseline', 'output'] as $key) {
+            if (isset($values[$key]) && $values[$key] === '') {
+                throw new UsageException(sprintf('--%s needs a file name.', $key));
+            }
+        }
+        $resolved = static fn (string $file): string => (realpath(dirname($file)) ?: dirname($file)) . '/' . basename($file);
+
+        $color = $values['color'] ?? 'auto';
+        if (!in_array($color, self::COLORS, true)) {
+            throw new UsageException('--color must be one of: ' . implode(', ', self::COLORS) . '.');
+        }
+
+        if (isset($values['compare'])) {
+            $files = explode(',', $values['compare']);
+            if (count($files) !== 2 || in_array('', $files, true)) {
+                throw new UsageException('--compare needs two report files: --compare=<before.json>,<after.json>.');
+            }
+            foreach (['project', 'paths', 'format', 'fail-on', 'memory-limit', 'config', 'baseline', 'generate-baseline', 'target-version', 'include-tests'] as $key) {
+                if (isset($values[$key])) {
+                    throw new UsageException(sprintf('--%s cannot be used with --compare.', $key));
+                }
+            }
+            $compareFiles = [$inCwd($files[0]), $inCwd($files[1])];
+            if (isset($values['output']) && in_array($resolved($inCwd($values['output'])), array_map($resolved, $compareFiles), true)) {
+                throw new UsageException('--output must not be a --compare file.');
+            }
+
+            return new self(
+                $cwd,
+                self::DEFAULT_PATHS,
+                'table',
+                Severity::Error,
+                '2G',
+                outputFile: isset($values['output']) ? $inCwd($values['output']) : null,
+                verbose: isset($values['verbose']),
+                color: $color,
+                compareFiles: $compareFiles,
+            );
         }
 
         $project = self::resolveProject($values['project'] ?? $cwd, $cwd);
@@ -90,11 +133,6 @@ final class Options
             throw new UsageException(sprintf('Unknown format "%s". Supported formats: %s.', $format, implode(', ', self::FORMATS)));
         }
 
-        $color = $values['color'] ?? 'auto';
-        if (!in_array($color, self::COLORS, true)) {
-            throw new UsageException('--color must be one of: ' . implode(', ', self::COLORS) . '.');
-        }
-
         $failOn = Severity::tryFrom($values['fail-on'] ?? 'error');
         if ($failOn === null) {
             throw new UsageException('--fail-on must be one of: error, warning, info.');
@@ -113,19 +151,12 @@ final class Options
             }
         }
 
-        $inCwd = static fn (string $file): string => str_starts_with($file, '/') ? $file : $cwd . '/' . $file;
-        foreach (['baseline', 'generate-baseline', 'output'] as $key) {
-            if (isset($values[$key]) && $values[$key] === '') {
-                throw new UsageException(sprintf('--%s needs a file name.', $key));
-            }
-        }
         if (isset($values['baseline'], $values['generate-baseline'])) {
             throw new UsageException('--baseline and --generate-baseline cannot be used together.');
         }
         if (isset($values['output'], $values['generate-baseline'])) {
             throw new UsageException('--output and --generate-baseline cannot be used together.');
         }
-        $resolved = static fn (string $file): string => (realpath(dirname($file)) ?: dirname($file)) . '/' . basename($file);
         if (isset($values['output'], $values['baseline']) && $resolved($inCwd($values['output'])) === $resolved($inCwd($values['baseline']))) {
             throw new UsageException('--output must not be the --baseline file.');
         }
@@ -246,6 +277,10 @@ final class Options
               --baseline=<file>     Report only findings that are not in <file>.
               --output=<file>       Write the report to <file> (relative to the current
                                     directory) instead of stdout; print a one-line summary.
+              --compare=<before>,<after>
+                                    Compare two reports written with --format=json: counts per
+                                    rule family and severity, resolved and new findings. Runs no
+                                    analysis; only --output, --color and --verbose apply.
               --include-tests       Also analyze test code (Test/ and dev/tests/ directories),
                                     which is skipped by default.
               --target-version=<v>  Also run the enabled upgrade rules for changes up to this

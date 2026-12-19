@@ -14,10 +14,13 @@ use Silin\MagentoPerfCheck\Project\MergeJsFilesRule;
 use Silin\MagentoPerfCheck\Project\ProjectIndexBuilder;
 use Silin\MagentoPerfCheck\Report\AnalysisResult;
 use Silin\MagentoPerfCheck\Report\CheckstyleReporter;
+use Silin\MagentoPerfCheck\Report\ComparisonRenderer;
 use Silin\MagentoPerfCheck\Report\Finding;
 use Silin\MagentoPerfCheck\Report\GithubReporter;
 use Silin\MagentoPerfCheck\Report\JsonReporter;
 use Silin\MagentoPerfCheck\Report\Notice;
+use Silin\MagentoPerfCheck\Report\ReportComparison;
+use Silin\MagentoPerfCheck\Report\ReportFile;
 use Silin\MagentoPerfCheck\Report\SarifReporter;
 use Silin\MagentoPerfCheck\Report\TableReporter;
 use Silin\MagentoPerfCheck\Rule\MagentoVersion;
@@ -88,6 +91,9 @@ final class Application
                 fwrite($this->stdout, 'magento-perf-check ' . Version::VERSION . "\n");
 
                 return self::EXIT_CLEAN;
+            }
+            if ($options->compareFiles !== null) {
+                return $this->compare($options, $options->compareFiles);
             }
             // Fail on a broken baseline or an unwritable report file before spending minutes on analysis.
             if ($options->baselineFile !== null) {
@@ -161,6 +167,35 @@ final class Application
         }
 
         return $result->hasFindingsAtLeast($options->failOn) ? self::EXIT_FINDINGS : self::EXIT_CLEAN;
+    }
+
+    /**
+     * @param array{string, string} $files
+     */
+    private function compare(Options $options, array $files): int
+    {
+        if ($options->outputFile !== null) {
+            self::assertWritable($options->outputFile, 'report file');
+        }
+        $before = ReportFile::load($files[0]);
+        $after = ReportFile::load($files[1]);
+        $comparison = new ReportComparison($before->findings, $after->findings);
+        $text = (new ComparisonRenderer($this->colors($options), $options->verbose))->render($before, $after, $comparison);
+
+        if ($options->outputFile === null) {
+            fwrite($this->stdout, $text);
+        } elseif (@file_put_contents($options->outputFile, $text) === false) {
+            throw new UsageException(sprintf('Cannot write report file %s.', $options->outputFile));
+        } else {
+            fwrite($this->stdout, sprintf(
+                "Comparison written to %s: %d resolved, %d new.\n",
+                $options->outputFile,
+                count($comparison->resolved),
+                count($comparison->new),
+            ));
+        }
+
+        return self::EXIT_CLEAN;
     }
 
     private static function assertWritable(string $file, string $description): void

@@ -11,4 +11,6 @@ The file is written relative to the current directory, never into the analyzed p
 
 A finding is matched by rule, file and message, not by line, so moving code does not resurface it. A second identical finding in the same file is new and gets reported. The summary shows how many findings the baseline hid, and how many entries matched nothing because those issues were fixed. Regenerate the file to drop those entries.
 
+To see what changed between two runs, fixed findings included, save both as `--format=json` and compare them with `--compare=before.json,after.json` ([options](configuration.md#options)).
+
 `--baseline` and `--generate-baseline` cannot be combined. A missing or broken baseline file makes the command exit with 2 before the analysis starts.

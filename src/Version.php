@@ -10,7 +10,7 @@ namespace Silin\MagentoPerfCheck;
  */
 final class Version
 {
-    public const VERSION = '0.13.0';
+    public const VERSION = '0.14.0-dev';
 
     public const REPOSITORY = 'https://github.com/SilinMykola/magento-perf-check';
 
