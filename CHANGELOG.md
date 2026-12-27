@@ -8,7 +8,7 @@ A rule added to or removed from the default set, or a changed default severity, 
 
 ### Added
 
-- **Compare two reports.** `--compare=before.json,after.json` reads two reports saved with `--format=json` and shows, without running an analysis, how many findings each rule family and severity had before and after, and which findings were resolved or are new, matched like the baseline. It notes when the reports cover different projects or paths or one is incomplete. (no issue)
+- **Compare two reports.** `--compare=before.json,after.json` reads two reports saved with `--format=json` and shows, without running an analysis, how many findings each rule family and severity had before and after, and which findings were resolved or are new, matched like the baseline. It notes when the reports cover different projects or paths, one is incomplete, or a baseline hid findings from one. (no issue)
 
 ## [0.13.0] - 2026-12-13
 

@@ -272,6 +272,25 @@ final class OptionsTest extends TestCase
         Options::fromArgv(['--compare=a.json,b.json', '--output='], __DIR__);
     }
 
+    public function testCompareRejectsAnOutputThatLinksToAReport(): void
+    {
+        $dir = sys_get_temp_dir() . '/' . uniqid('mpc-link', true);
+        mkdir($dir);
+        file_put_contents($dir . '/a.json', '{}');
+        symlink($dir . '/a.json', $dir . '/link.json');
+
+        try {
+            $this->expectException(UsageException::class);
+            $this->expectExceptionMessage('--output must not be a --compare file.');
+
+            Options::fromArgv(['--compare=a.json,b.json', '--output=link.json'], $dir);
+        } finally {
+            unlink($dir . '/link.json');
+            unlink($dir . '/a.json');
+            rmdir($dir);
+        }
+    }
+
     /**
      * @return array<string, array{string}>
      */

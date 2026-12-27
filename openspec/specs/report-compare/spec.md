@@ -36,18 +36,22 @@ The comparison SHALL show, for each rule family that has a finding in either rep
 - **THEN** the severity rows show error 2, 1, -1 and warning 1, 2, +1
 
 ### Requirement: Resolved and new findings
-The comparison SHALL list resolved findings (in the before report and not in the after report) and new findings (in the after report and not in the before report). A finding is identified by rule ID, file and message, as in the baseline; the line number is not part of the identity, and the same identity occurring several times is counted. Each listed finding SHALL show its rule ID, file, line and message.
+The comparison SHALL list resolved findings (in the before report and not in the after report) and new findings (in the after report and not in the before report). A finding is identified by rule ID, file and message, as in the baseline; the line number is not part of the identity, and the same identity occurring several times is counted. Each listed finding SHALL show its rule ID, file, line and message. Without `--verbose` each list SHALL show at most 20 findings and say how many more there are; with `--verbose` it SHALL show all.
 
 #### Scenario: Line moved
 - **WHEN** a finding is on line 10 in `before.json` and on line 14 in `after.json`, with the same rule ID, file and message
 - **THEN** it is listed neither as resolved nor as new
+
+#### Scenario: More than 20 findings
+- **WHEN** 25 findings are resolved and the command runs without `--verbose`
+- **THEN** the list shows 20 of them and says that 5 more exist
 
 #### Scenario: One of two occurrences fixed
 - **WHEN** `before.json` has two findings with the same identity and `after.json` has one
 - **THEN** one of them is listed as resolved
 
 ### Requirement: Comparability notes
-The comparison SHALL print a note when the two reports name a different project or different analyzed paths, and when either report is marked incomplete, so that a difference caused by the run itself is not read as a fix.
+The comparison SHALL print a note when the two reports name a different project or different analyzed paths, when either report is marked incomplete, and when a baseline hid findings from either report, so that a difference caused by the run itself is not read as a fix.
 
 #### Scenario: Different paths
 - **WHEN** `before.json` analyzed `app/code` and `after.json` analyzed `app/code,app/design`
@@ -57,8 +61,20 @@ The comparison SHALL print a note when the two reports name a different project 
 - **WHEN** `after.json` has `summary.incomplete` set to true
 - **THEN** the comparison prints a note that the after report is incomplete
 
+#### Scenario: Same paths in another order
+- **WHEN** `before.json` analyzed `app/code,app/design` and `after.json` analyzed `app/design,app/code`
+- **THEN** the comparison prints no note about the paths
+
+#### Scenario: Findings hidden by a baseline
+- **WHEN** `before.json` was saved with `--baseline` and its `summary.baseline.hidden` is 3
+- **THEN** the comparison prints a note that the before report leaves out 3 findings hidden by a baseline
+
 ### Requirement: Output of the comparison
 The comparison SHALL be printed as text and SHALL follow `--color` and `--output` as the table report does.
+
+#### Scenario: Output is one of the reports
+- **WHEN** `--output` names one of the two report files, directly or through a symbolic link
+- **THEN** the command prints an error, leaves the report unchanged and exits with code 2
 
 #### Scenario: Written to a file
 - **WHEN** the command runs with `--compare=before.json,after.json --output=diff.txt`

@@ -46,6 +46,13 @@ final class ReportFileTest extends TestCase
         return ReportFile::load($this->write($json));
     }
 
+    private function baselineReport(int $hidden): ReportFile
+    {
+        $result = new AnalysisResult([], [], '/shop', ['app/code'], 0.1, baselineHidden: $hidden, baselineUnmatched: 0);
+
+        return ReportFile::load($this->write((new JsonReporter(new RuleRegistry()))->render($result)));
+    }
+
     private function incompleteReport(): ReportFile
     {
         $json = json_encode([
@@ -155,6 +162,32 @@ final class ReportFileTest extends TestCase
 
         self::assertCount(1, $notes);
         self::assertStringContainsString('paths', $notes[0]);
+    }
+
+    public function testSamePathsInAnotherOrderGiveNoNote(): void
+    {
+        self::assertSame([], ReportFile::notes(
+            $this->report(['app/code', 'app/design']),
+            $this->report(['app/design', 'app/code']),
+        ));
+    }
+
+    public function testFindingsHiddenByABaselineGiveANoteNamingTheReport(): void
+    {
+        $before = $this->baselineReport(3);
+
+        $notes = ReportFile::notes($before, $this->report());
+
+        self::assertCount(1, $notes);
+        self::assertStringContainsString('before', $notes[0]);
+        self::assertStringContainsString($before->file, $notes[0]);
+        self::assertStringContainsString('3 finding(s)', $notes[0]);
+        self::assertStringContainsString('baseline', $notes[0]);
+    }
+
+    public function testABaselineThatHidNothingGivesNoNote(): void
+    {
+        self::assertSame([], ReportFile::notes($this->baselineReport(0), $this->report()));
     }
 
     public function testDifferentProjectsGiveANote(): void

@@ -23,6 +23,7 @@ final class ReportFile
         public readonly array $paths,
         public readonly bool $incomplete,
         public readonly array $findings,
+        public readonly int $baselineHidden,
     ) {
     }
 
@@ -48,6 +49,9 @@ final class ReportFile
             throw new UsageException(sprintf('Report file %s is not a report written by --format=json.', $file));
         }
 
+        $baseline = $summary['baseline'] ?? null;
+        $baselineHidden = is_array($baseline) && is_int($baseline['hidden'] ?? null) ? $baseline['hidden'] : 0;
+
         $findings = [];
         foreach ($data['findings'] as $entry) {
             $severity = is_array($entry) && is_string($entry['severity'] ?? null) ? Severity::tryFrom($entry['severity']) : null;
@@ -62,7 +66,7 @@ final class ReportFile
             $findings[] = new Finding($entry['ruleId'], $severity, $entry['file'], $entry['line'], $entry['message']);
         }
 
-        return new self($file, $summary['project'], $summary['paths'], $summary['incomplete'], $findings);
+        return new self($file, $summary['project'], $summary['paths'], $summary['incomplete'], $findings, $baselineHidden);
     }
 
     /**
@@ -74,7 +78,7 @@ final class ReportFile
         if ($before->project !== $after->project) {
             $notes[] = sprintf('The reports are from different projects: %s and %s.', $before->project, $after->project);
         }
-        if ($before->paths !== $after->paths) {
+        if (array_diff($before->paths, $after->paths) !== [] || array_diff($after->paths, $before->paths) !== []) {
             $notes[] = sprintf(
                 'The analyzed paths differ: before %s, after %s.',
                 implode(', ', $before->paths),
@@ -84,6 +88,14 @@ final class ReportFile
         foreach (['before' => $before, 'after' => $after] as $name => $report) {
             if ($report->incomplete) {
                 $notes[] = sprintf('The %s report (%s) is incomplete: some files could not be analyzed.', $name, $report->file);
+            }
+            if ($report->baselineHidden > 0) {
+                $notes[] = sprintf(
+                    'The %s report (%s) leaves out %d finding(s) hidden by a baseline, so they are not compared. Save both reports without --baseline to include them.',
+                    $name,
+                    $report->file,
+                    $report->baselineHidden,
+                );
             }
         }
 

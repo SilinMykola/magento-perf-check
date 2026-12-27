@@ -96,7 +96,9 @@ final class Options
                 }
             }
             $compareFiles = [$inCwd($files[0]), $inCwd($files[1])];
-            if (isset($values['output']) && in_array($resolved($inCwd($values['output'])), array_map($resolved, $compareFiles), true)) {
+            // Follows links: writing to a link would overwrite the report it points to.
+            $target = static fn (string $file): string => realpath($file) ?: $resolved($file);
+            if (isset($values['output']) && in_array($target($inCwd($values['output'])), array_map($target, $compareFiles), true)) {
                 throw new UsageException('--output must not be a --compare file.');
             }
 
