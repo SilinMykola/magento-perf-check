@@ -55,12 +55,13 @@ It analyzes `app/code` and `app/design` with type-aware [PHPStan](https://phpsta
 
 ## What it finds
 
-66 rules: 39 on by default, 27 experimental. A few of them:
+73 rules: 43 on by default, 30 experimental. A few of them:
 
-- **Queries in loops:** `load()`, `getById()`, `getList()` or a new collection inside a loop (P-LOOP-01, P-LOOP-02, P-LOOP-09, P-LOOP-10).
+- **Queries in loops:** `load()`, `getById()`, `getList()`, a new collection or a database adapter `fetch*()` inside a loop (P-LOOP-01, P-LOOP-02, P-LOOP-09, P-LOOP-10, P-LOOP-13).
 - **Full Page Cache breakers:** `cacheable="false"` on the default, catalog and CMS handles (X-LAY-03), state changes in GET-only controllers (P-FPC-06), no-cache headers on cacheable pages (P-FPC-05), cache flushes and `reindexAll()` from request code (P-FPC-09, P-FPC-10), ESI blocks on entity pages (X-LAY-02).
 - **Expensive wiring:** sessions injected without a Proxy (P-DI-01), events dispatched in constructors (P-DI-03), observers on every model load or block render (X-EVT-01, X-EVT-03).
 - **Configuration:** `sections.xml` that reloads all customer data on every POST (X-SEC-01), GraphQL `@cache` without an identity (X-GQL-01), synchronous queue topics (X-MQ-01), indexers without mview (X-IDX-01), tables without a primary key (X-DB-01).
+- **Upgrades:** console commands without an `int` return type (U-CLI-01, 2.4.9), log handlers that Monolog 3 cannot load (U-LOG-02, 2.4.8), Ajax callbacks that went with jquery-migrate (U-JS-01, 2.4.6).
 
 Full list with severities and sources: [docs/rules.md](docs/rules.md). Every rule has its own page with bad and good examples, how to suppress it and its known false positives.
 

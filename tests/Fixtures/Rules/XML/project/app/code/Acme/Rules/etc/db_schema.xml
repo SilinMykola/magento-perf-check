@@ -47,4 +47,25 @@
     <table name="acme_audit" resource="default">
         <column xsi:type="text" name="note"/>
     </table>
+    <table name="acme_link" resource="default">
+        <column xsi:type="int" name="post_id" nullable="false"/>
+        <column xsi:type="int" name="tag_id" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="post_id"/>
+            <column name="tag_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="ACME_LINK_TAG" table="acme_link" column="tag_id" referenceTable="acme_tag" referenceColumn="tag_id" onDelete="CASCADE"/>
+        <index referenceId="ACME_LINK_POST" indexType="btree">
+            <column name="post_id"/>
+        </index>
+        <index referenceId="ACME_LINK_TAG" indexType="btree">
+            <column name="tag_id"/>
+        </index>
+        <index referenceId="ACME_LINK_POST_TEXT" indexType="fulltext">
+            <column name="post_id"/>
+        </index>
+        <index referenceId="ACME_LINK_POST_OFF" indexType="btree" disabled="true">
+            <column name="post_id"/>
+        </index>
+    </table>
 </schema>

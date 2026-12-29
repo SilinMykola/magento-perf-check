@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace RemovedLibraryFixture;
+
+use Laminas\Mime\Mime;
+use Laminas\Mime\Part;
+use Zend_Validate;
+
+class Uses
+{
+    /** @throws \Zend_Validate_Exception a doc comment loads nothing */
+    public function run(?\Zend_Date $date, string $email): string
+    {
+        Zend_Validate::is($email, 'EmailAddress');
+        $part = new Part($email);
+        $part->encoding = Mime::ENCODING_BASE64;
+        $client = new \Zend_Http_Client();
+        try {
+            $client->request(\Zend_Http_Client::GET);
+        } catch (\Zend_Http_Client_Exception $e) {
+            return \Zend_Json::class;
+        }
+
+        return $date instanceof \Zend_Date ? 'date' : '';
+    }
+}
+
+class Validator extends \Zend_Validate_Abstract
+{
+}
+
+class KeptParts
+{
+    /** @return list<mixed> */
+    public function run(): array
+    {
+        return [new \Zend_Db_Expr('NOW()'), new \Zend_Pdf(), \Zend_Cache::CLEANING_MODE_ALL, new \Laminas\Http\Client()];
+    }
+}
+
+class SupportsBothVersions
+{
+    public function run(string $data): mixed
+    {
+        if (class_exists(\Symfony\Component\Mime\Part\DataPart::class)) {
+            return null;
+        }
+
+        return $this->laminasPart($data);
+    }
+
+    private function laminasPart(string $data): object
+    {
+        return new Part($data);
+    }
+}
+
+class ChecksTheVersion
+{
+    public function run(object $helper, string $data): mixed
+    {
+        return $helper->versionCompare('2.4.8') ? null : new Part($data);
+    }
+}

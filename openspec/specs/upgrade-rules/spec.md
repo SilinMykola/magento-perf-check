@@ -104,7 +104,7 @@ U-CLI-02 SHALL have the versions 2.4.4-p12, 2.4.5-p11 and 2.4.6, and SHALL be in
 - **THEN** U-CLI-02 does not run, and with `--target-version=2.4.6` it runs
 
 ### Requirement: U-JS-01 jqXHR methods that jquery-migrate added
-U-JS-01 SHALL report a call of `success`, `error` or `complete` in a call chain that starts with `$.ajax`, `$.get`, `$.post`, `$.getJSON` or `$.getScript`, also written with `jQuery`, or with `get`, `post`, `put` or `delete` on an object named `storage` that is not itself a property, and goes on only through `done`, `fail`, `always` or `progress`, which return the same jqXHR. It SHALL read storefront and admin scripts. Its version SHALL be 2.4.6, and it SHALL start as experimental, at `error`.
+U-JS-01 SHALL report a call of `success`, `error` or `complete` in a call chain that starts with `$.ajax`, `$.get`, `$.post`, `$.getJSON` or `$.getScript`, also written with `jQuery`, or with `get`, `post`, `put` or `delete` on an object named `storage` that is not itself a property, and goes on only through `done`, `fail`, `always` or `progress`, which return the same jqXHR. It SHALL read storefront and admin scripts. Its version SHALL be 2.4.6, and it SHALL be in the default set, at `error`, after calibration rounds 18, 22 and 23.
 
 #### Scenario: Old copy of a core script
 - **WHEN** a theme's `Magento_Review/web/js/process-reviews.js` has `$.ajax({...}).done(...).complete(...)`
@@ -154,7 +154,7 @@ U-LOG-01 SHALL report a call of an `add*` method of Monolog 1, `warn`, `err`, `c
 - **THEN** U-LOG-01 reports it
 
 ### Requirement: U-LOG-01 version and status
-U-LOG-01 SHALL have the version 2.4.4, and SHALL be experimental, at `error`, after its calibration round: its impact share is below the 50 % an experimental rule needs to enter the default set.
+U-LOG-01 SHALL have the version 2.4.4, and SHALL be in the default set, at `error`, after calibration rounds 19 and 23.
 
 #### Scenario: Version gate
 - **WHEN** the project runs Magento 2.4.3-p3 without `--target-version`, with U-LOG-01 enabled
@@ -163,3 +163,29 @@ U-LOG-01 SHALL have the version 2.4.4, and SHALL be experimental, at `error`, af
 #### Scenario: Off by default
 - **WHEN** the configuration does not enable U-LOG-01
 - **THEN** U-LOG-01 does not run, whatever the version
+
+### Requirement: U-LOG-02 Monolog record as an array
+U-LOG-02 SHALL report a class with `Monolog\Handler\HandlerInterface`, `Monolog\Handler\AbstractProcessingHandler`, `Monolog\Formatter\FormatterInterface` or `Monolog\Processor\ProcessorInterface` as an ancestor that declares `handle`, `isHandling`, `write`, `format` or `__invoke` with `array` as the type of the first parameter. It SHALL NOT report a named class in an `if` branch or a Composer plugin. It SHALL have the version 2.4.8 and be in the default set, at `error`.
+
+#### Scenario: Handler of a module
+- **WHEN** a class that extends `Magento\Framework\Logger\Handler\Base` declares `write(array $record): void`
+- **THEN** U-LOG-02 reports it with `--target-version=2.4.8`, and does not run on 2.4.7 without it
+
+#### Scenario: Parameter without a type
+- **WHEN** the class declares `write($record): void`
+- **THEN** U-LOG-02 reports nothing
+
+### Requirement: U-LIB-01 and U-LIB-02 classes of libraries that Magento dropped
+U-LIB-01 SHALL report code that needs a Zend Framework 1 class that no `magento/zend-*` package has, from 2.4.6, and U-LIB-02 code that needs a class of laminas-crypt, laminas-db, laminas-file, laminas-mail, laminas-math, laminas-mime or laminas-oauth, from 2.4.8: `new`, a static call or property, a class constant other than `::class`, `extends` and `implements`. They SHALL NOT report a class that calls `class_exists`, `interface_exists`, `method_exists`, `version_compare` or a method with "version" in its name, nor a package that the project's `composer.json` or an installed package other than Magento's and Laminas's own requires. They SHALL be experimental, at `error`.
+
+#### Scenario: Template
+- **WHEN** a template prints `\Zend_Json::encode($config)`
+- **THEN** U-LIB-01 reports it with `--target-version=2.4.6`
+
+#### Scenario: Module for several versions
+- **WHEN** one method of a class returns early when `class_exists()` finds the Symfony class, and another builds a `Laminas\Mime\Part`
+- **THEN** U-LIB-02 reports nothing
+
+#### Scenario: Package kept by the project
+- **WHEN** the project's `composer.json` requires `laminas/laminas-mime`
+- **THEN** U-LIB-02 reports nothing for `Laminas\Mime` classes

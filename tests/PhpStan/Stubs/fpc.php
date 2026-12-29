@@ -99,6 +99,30 @@ namespace Magento\Framework\DB\Adapter {
 
         /** @return string|false */
         public function fetchOne(string $sql);
+
+        /** @return list<string> */
+        public function fetchCol(string $sql): array;
+
+        public function query(string $sql): object;
+
+        public function select(): \Magento\Framework\DB\Select;
+
+        /** @param array<string, mixed> $bind */
+        public function insert(string $table, array $bind): int;
+
+        /** @param list<array<string, mixed>> $data */
+        public function insertMultiple(string $table, array $data): int;
+
+        /**
+         * @param array<string, mixed> $bind
+         * @param mixed $where
+         */
+        public function update(string $table, array $bind, $where = ''): int;
+
+        /** @param mixed $where */
+        public function delete(string $table, $where = ''): int;
+
+        public function lastInsertId(): string;
     }
 }
 

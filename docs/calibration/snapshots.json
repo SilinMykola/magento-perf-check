@@ -1,0 +1,856 @@
+{
+ "description": "Modules of calibration round 23 as they were on the day before a Magento release: the last commit of the default branch before the date.",
+ "magento": {
+  "2022-04-12": "2.4.4",
+  "2023-03-14": "2.4.6",
+  "2025-04-08": "2.4.8"
+ },
+ "snapshots": {
+  "2022-04-12": [
+   {
+    "repository": "Adyen/adyen-magento2",
+    "commit": "a5bb72a4ccf48d5c8a8096fb9664a902b28ec297",
+    "module": "Adyen_Payment"
+   },
+   {
+    "repository": "Affirm/Magento2_Affirm",
+    "commit": "bee511c011ca66a28c16139c4c9eeda80c11dd4d",
+    "module": "Astound_Affirm"
+   },
+   {
+    "repository": "DivanteLtd/magento2-pimcore-bridge",
+    "commit": "884a7af04f8f71e9fcf6cdc03b37003f4feedf12",
+    "module": "Divante_PimcoreIntegration"
+   },
+   {
+    "repository": "Goomento/PageBuilder",
+    "commit": "b95a95692302746c997bd37d7e53ab28893935cd",
+    "module": "Goomento_PageBuilder"
+   },
+   {
+    "repository": "MagePsycho/magento2-custom-shipping",
+    "commit": "61d9260e9029f681e7a4d97e7cff38bcd5d42951",
+    "module": "MagePsycho_CustomShipping"
+   },
+   {
+    "repository": "Nosto/nosto-magento2",
+    "commit": "032f0cbaa81d9ffeabddc0233705a9c8a35eb36a",
+    "module": "Nosto_Tagging"
+   },
+   {
+    "repository": "PAYONE-GmbH/magento-2",
+    "commit": "7b709e82fa7aa73091491e36f5f34e83a46979cc",
+    "module": "Payone_Core"
+   },
+   {
+    "repository": "Popesites/Magento-Quickorder",
+    "commit": "6ad686a058deaa78f56987c2b3d7c4f34533de10",
+    "module": "Popesites_Quickorder"
+   },
+   {
+    "repository": "Smile-SA/elasticsuite",
+    "commit": "0000150b515e52fa285a2c0f69debce747bbde29",
+    "module": "Smile_ElasticsuiteThesaurus"
+   },
+   {
+    "repository": "Smile-SA/elasticsuite",
+    "commit": "0000150b515e52fa285a2c0f69debce747bbde29",
+    "module": "Smile_ElasticsuiteCatalog"
+   },
+   {
+    "repository": "Smile-SA/elasticsuite",
+    "commit": "0000150b515e52fa285a2c0f69debce747bbde29",
+    "module": "Smile_ElasticsuiteCore"
+   },
+   {
+    "repository": "SnowdogApps/magento2-menu",
+    "commit": "2444679b72782600d90b85c4a3094c2eb028e417",
+    "module": "Snowdog_Menu"
+   },
+   {
+    "repository": "Worldpay/Worldpay-Magento2-CG",
+    "commit": "c1aa3410fb7c951bea086700f9a2037eddc403da",
+    "module": "Sapient_Worldpay"
+   },
+   {
+    "repository": "akeneo/magento2-connector-community",
+    "commit": "38dc2ee3cd61044f23ee5d9f5dd618a6f558a1be",
+    "module": "Akeneo_Connector"
+   },
+   {
+    "repository": "algolia/algoliasearch-magento-2",
+    "commit": "8fa8eaa8231c908bd190f70754f683fdd1b74ae4",
+    "module": "Algolia_AlgoliaSearch"
+   },
+   {
+    "repository": "amzn/amazon-payments-magento-2-plugin",
+    "commit": "648f20bfe8d64dc5346fa11084d838a65f37b9b0",
+    "module": "Amazon_Pay"
+   },
+   {
+    "repository": "avadev/Avalara-AvaTax-for-Magento2",
+    "commit": "366849285775d4635dbb7c7f54807b29ea006560",
+    "module": "ClassyLlama_AvaTax"
+   },
+   {
+    "repository": "buckaroo-it/Magento2",
+    "commit": "7e87914c3ea38d66d51fbc4cf5a50f50e74ad8fc",
+    "module": "Buckaroo_Magento2"
+   },
+   {
+    "repository": "clerkio/clerk-magento2",
+    "commit": "3a1778bad91989e3c503c79e6f5a776edb7e770f",
+    "module": "Clerk_Clerk"
+   },
+   {
+    "repository": "crankycyclops/DiscountCodeUrl",
+    "commit": "443efaa0342166d25c693533c2f5dfb0ebf34c88",
+    "module": "Crankycyclops_DiscountCodeUrl"
+   },
+   {
+    "repository": "emartech/magento2-extension",
+    "commit": "024f048a03b1c7260cce5cee59b3fc6c1fedd4bb",
+    "module": "Emartech_Emarsys"
+   },
+   {
+    "repository": "fastly/fastly-magento2",
+    "commit": "74f865d83ef6ef4ccabd6225d724ab359b4bb477",
+    "module": "Fastly_Cdn"
+   },
+   {
+    "repository": "firebearstudio/importexportfree",
+    "commit": "3cec6d7f0b7e29223e39dba9b138af5b83dbf67e",
+    "module": "Firebear_ImportExport"
+   },
+   {
+    "repository": "hryvinskyi/magento2-quickview",
+    "commit": "3f126c28fc88b24f9e37470b02122eb5cf293d55",
+    "module": "Script_QuickView"
+   },
+   {
+    "repository": "hungersoft/magento2-image-clean",
+    "commit": "6a0252e477963fd2f83b5a6b2f53dcc48b347f4f",
+    "module": "HS_ImageClean"
+   },
+   {
+    "repository": "justbetter/magento2-akeneo-bundle",
+    "commit": "26dc13644562d5f14960205ce15f440e04cea44a",
+    "module": "JustBetter_AkeneoBundle"
+   },
+   {
+    "repository": "justbetter/magento2-sentry",
+    "commit": "7d8be23a9904fdeecba19a3f35a49d35409d8d2d",
+    "module": "JustBetter_Sentry"
+   },
+   {
+    "repository": "karliuka/m2.ReCaptcha",
+    "commit": "af5a727111d4c46658de5aae3bc4fbcb4e4ab1ac",
+    "module": "Faonni_ReCaptcha"
+   },
+   {
+    "repository": "macopedia/magento2-allegro",
+    "commit": "f01ff0224263cbb14cdec45bd712e6b26f241f2a",
+    "module": "Macopedia_Allegro"
+   },
+   {
+    "repository": "magefan/module-blog",
+    "commit": "0b4d00f54685ca0011b2021bdc0fa590ac92494d",
+    "module": "Magefan_Blog"
+   },
+   {
+    "repository": "magefan/module-community",
+    "commit": "454e0bc35763a5460533f1aa1140faa0bb62c4bc",
+    "module": "Magefan_Community"
+   },
+   {
+    "repository": "magefan/module-notifications",
+    "commit": "be88af9f53450895bbd03b79ac11f43563064492",
+    "module": "Magefan_Notifications"
+   },
+   {
+    "repository": "magefan/module-translation",
+    "commit": "bc41e83ad3fbcf7fb74b25f29607cf2fb288feac",
+    "module": "Magefan_Translation"
+   },
+   {
+    "repository": "mageplaza/magento-2-delete-orders",
+    "commit": "44bc6c2d219a24b66dd4c01d20f32b1f61733360",
+    "module": "Mageplaza_DeleteOrders"
+   },
+   {
+    "repository": "mageplaza/magento-2-smtp",
+    "commit": "8ff83ef83fab47d9f25c7c5b436e45aff4a574f1",
+    "module": "Mageplaza_Smtp"
+   },
+   {
+    "repository": "magepow/magento-2-banner-slider",
+    "commit": "03a0ea320f4482e63a48cdea3aa1d03e2d4d8da1",
+    "module": "Magiccart_Magicslider"
+   },
+   {
+    "repository": "magepow/magento-2-cancel-order",
+    "commit": "327afd68ead476b8834aeca38d22b3794ed49d2f",
+    "module": "Magepow_CancelOrder"
+   },
+   {
+    "repository": "magepow/magento-2-flip-book",
+    "commit": "77d262752e0f29f41c8dedf3d92930b7c4547f58",
+    "module": "Magepow_Flipbook"
+   },
+   {
+    "repository": "magepow/magento-2-mega-menu",
+    "commit": "10911241aa459e03d575c2344f0953aa27a87bc8",
+    "module": "Magiccart_Magicmenu"
+   },
+   {
+    "repository": "magepow/magento-2-multiple-translate",
+    "commit": "33d5ef3f537a18a5321235a1b44bf46be6cf58c5",
+    "module": "Magepow_MultiTranslate"
+   },
+   {
+    "repository": "magepow/magento-2-shop-by-brand",
+    "commit": "ad7e716dbb43f46e2807d469b94afc894448295d",
+    "module": "Magiccart_Shopbrand"
+   },
+   {
+    "repository": "magepow/magento-2-size-chart",
+    "commit": "68b6b161cc3e8ec6d6dde3dc8d6879ab58773707",
+    "module": "Magepow_Sizechart"
+   },
+   {
+    "repository": "magetop/magento2-ajax-cart",
+    "commit": "39fc705b7f0862c7835efd48be9137b9cdcc4d0d",
+    "module": "Magetop_AjaxCartPro"
+   },
+   {
+    "repository": "mailchimp/mc-magento2",
+    "commit": "77bbe28976ea28960129d97e724565f6c5d5a0eb",
+    "module": "Ebizmarts_MailChimp"
+   },
+   {
+    "repository": "mercadopago/cart-magento2",
+    "commit": "75131e2e62ba1c504ec5a42c03556ffe05b4d08f",
+    "module": "MercadoPago_Core"
+   },
+   {
+    "repository": "myparcelnl/magento",
+    "commit": "5f0b123a7c08b8c727ee6f37cd5cbbb995364205",
+    "module": "MyParcelNL_Magento"
+   },
+   {
+    "repository": "nans/Magestudy",
+    "commit": "f3e556ecb7dfd1f5fa3c6411e56d0c9738b0c16c",
+    "module": "Magestudy_LoggerExample"
+   },
+   {
+    "repository": "opengento/dontworry",
+    "commit": "8fbccc4db89348d7e40b12357e8eca1c4c71e3f2",
+    "module": "Opengento_Dontworry"
+   },
+   {
+    "repository": "osmansorkar/MultiCart",
+    "commit": "8899b17138e723089c44c40601b094e660e553d2",
+    "module": "OsmanSorkar_MultiCart"
+   },
+   {
+    "repository": "pagseguro/magento2",
+    "commit": "d86250385c73e7cc87f7b5987c3b8e946b40084c",
+    "module": "UOL_PagSeguro"
+   },
+   {
+    "repository": "postnl/postnl-magento2",
+    "commit": "ac6bcc5e45ed537e6a03852fa916258189496d93",
+    "module": "TIG_PostNL"
+   },
+   {
+    "repository": "prymag/m2-reviews-importer",
+    "commit": "9ac7f7978fb19b50f06a52c96cd18c742dcdcef5",
+    "module": "Prymag_ReviewsImporter"
+   },
+   {
+    "repository": "razorpay/razorpay-magento",
+    "commit": "33548798624e2c16b963a7cfbbf244e762cac1b6",
+    "module": "Razorpay_Magento"
+   },
+   {
+    "repository": "scandiwebcom/Menu-Manager-for-Magento-2-by-Scandiweb",
+    "commit": "8b5f7e2c3b31eee5fe69a320e2834490389be133",
+    "module": "Scandiweb_Menumanager"
+   },
+   {
+    "repository": "shipperhq/module-shipper",
+    "commit": "9d5517758d51fb885e09d1c324468b32617a36b6",
+    "module": "ShipperHQ_Shipper"
+   },
+   {
+    "repository": "shockwavemk/magento2-module-mail",
+    "commit": "22929cfe0fd78770783487994cd53333a41c3d4b",
+    "module": "Shockwavemk_Mail_Base"
+   },
+   {
+    "repository": "swissup/module-marketplace",
+    "commit": "97a6508aa5c8b4c11d3f4238b9808cdaac782f29",
+    "module": "Swissup_Marketplace"
+   },
+   {
+    "repository": "taxjar/taxjar-magento2-extension",
+    "commit": "e2b5a0c285a9eca451fff6399bb9fce248d6c30c",
+    "module": "Taxjar_SalesTax"
+   },
+   {
+    "repository": "vutrankien/magento2-ajax-cart-quick",
+    "commit": "27a2c5619f1622c2bd446dd848a883113be8f03d",
+    "module": "Magebay_AjaxCartPro"
+   },
+   {
+    "repository": "xpayments/m2-connector",
+    "commit": "7af69c4a905940145c358a240228503d86b839c6",
+    "module": "CDev_XPaymentsConnector"
+   }
+  ],
+  "2023-03-14": [
+   {
+    "repository": "8WireDigital/magento2-module-primer",
+    "commit": "088a72d702f87ceb7b1ef643e142e9607968025b",
+    "module": "EightWire_Primer"
+   },
+   {
+    "repository": "Adyen/adyen-magento2",
+    "commit": "9e12dc68362ab37d11203be00e7c172068c5693c",
+    "module": "Adyen_Payment"
+   },
+   {
+    "repository": "Affirm/Magento2_Affirm",
+    "commit": "c070e8577119c5fa61697a6474b36f8cf3d1cd44",
+    "module": "Astound_Affirm"
+   },
+   {
+    "repository": "BoltApp/bolt-magento2",
+    "commit": "863dfd04ec243e1067cafe6b728c4c51efe871f8",
+    "module": "Bolt_Boltpay"
+   },
+   {
+    "repository": "DivanteLtd/magento2-pimcore-bridge",
+    "commit": "884a7af04f8f71e9fcf6cdc03b37003f4feedf12",
+    "module": "Divante_PimcoreIntegration"
+   },
+   {
+    "repository": "EaDesgin/m2-ComposerRepo",
+    "commit": "0d13d706a4eb61487d88400e0baa358d7b3a767a",
+    "module": "Eadesigndev_ComposerRepo"
+   },
+   {
+    "repository": "Goomento/PageBuilder",
+    "commit": "f93d697db5734aefed08efe85bc98a28ce326c02",
+    "module": "Goomento_PageBuilder"
+   },
+   {
+    "repository": "Hevelop/invoice-request",
+    "commit": "e0cbf8ac1a9738e9706f5f2f1c4d7022dc6bb7eb",
+    "module": "Hevelop_InvoiceRequest"
+   },
+   {
+    "repository": "Itonomy/magento2-product-visibillitygrid",
+    "commit": "319012f21b080764bd4cf63f547e43e4712d0873",
+    "module": "Itonomy_ProductVisibilityGrid"
+   },
+   {
+    "repository": "MagePsycho/magento2-seo-suite",
+    "commit": "f70b7283b7ff18679f9a7653057c6e612274ae5f",
+    "module": "MagePsycho_SeoSuite"
+   },
+   {
+    "repository": "MagestyApps/magento2-fix-discount-rules",
+    "commit": "2b33df35353ab804cc9805268c3b9808652ccc1a",
+    "module": "MagestyApps_FixRules"
+   },
+   {
+    "repository": "Media-Lounge/magento2-storyblok-integration",
+    "commit": "dfddd393f0b826532a968a81cd7d241f5ffe37cb",
+    "module": "MediaLounge_Storyblok"
+   },
+   {
+    "repository": "Nosto/nosto-magento2",
+    "commit": "4712f988fa840c6cd61c3300a87070a1f77d75cf",
+    "module": "Nosto_Tagging"
+   },
+   {
+    "repository": "OxCom/magento2-currency-services",
+    "commit": "661f5bef251582969dd910e6d01c112ac5790d85",
+    "module": "OxCom_MagentoCurrencyServices"
+   },
+   {
+    "repository": "PayU-EMEA/plugin_magento_2",
+    "commit": "22a6933a8d45aca2a8dadaa37d032f2e202512c8",
+    "module": "PayU_PaymentGateway"
+   },
+   {
+    "repository": "Smile-SA/elasticsuite",
+    "commit": "f2629997087c2c1b457963e710647437294ba4f1",
+    "module": "Smile_ElasticsuiteVirtualCategory"
+   },
+   {
+    "repository": "Smile-SA/elasticsuite",
+    "commit": "f2629997087c2c1b457963e710647437294ba4f1",
+    "module": "Smile_ElasticsuiteThesaurus"
+   },
+   {
+    "repository": "Smile-SA/elasticsuite",
+    "commit": "f2629997087c2c1b457963e710647437294ba4f1",
+    "module": "Smile_ElasticsuiteCatalog"
+   },
+   {
+    "repository": "Smile-SA/elasticsuite",
+    "commit": "f2629997087c2c1b457963e710647437294ba4f1",
+    "module": "Smile_ElasticsuiteCatalogOptimizer"
+   },
+   {
+    "repository": "Smile-SA/elasticsuite",
+    "commit": "f2629997087c2c1b457963e710647437294ba4f1",
+    "module": "Smile_ElasticsuiteCatalogGraphQl"
+   },
+   {
+    "repository": "Smile-SA/elasticsuite",
+    "commit": "f2629997087c2c1b457963e710647437294ba4f1",
+    "module": "Smile_ElasticsuiteCore"
+   },
+   {
+    "repository": "SnowdogApps/magento2-menu",
+    "commit": "7f9c42ef1044894bbb73cb1c7dbe55d9c9eff81c",
+    "module": "Snowdog_Menu"
+   },
+   {
+    "repository": "Tweakwise/Magento2Tweakwise",
+    "commit": "fec72b02e48b56f801dc56105696edfdd647281d",
+    "module": "Tweakwise_Magento2Tweakwise"
+   },
+   {
+    "repository": "Worldpay/Worldpay-Magento2-CG",
+    "commit": "28eda8bfa5741f196e5d032c39d35f2793bba2de",
+    "module": "Sapient_Worldpay"
+   },
+   {
+    "repository": "acharrex/magento2-extension-price-format",
+    "commit": "a27323359c3a5e14849f3c04bb747ac9426056d1",
+    "module": "Shopigo_PriceFormat"
+   },
+   {
+    "repository": "akeneo/magento2-connector-community",
+    "commit": "fb7b7b4cd214d69d2ae346758279ee3b3b64ef63",
+    "module": "Akeneo_Connector"
+   },
+   {
+    "repository": "algolia/algoliasearch-magento-2",
+    "commit": "27e3f945e41207748ec3df5d9c959886a7837980",
+    "module": "Algolia_AlgoliaSearch"
+   },
+   {
+    "repository": "amzn/amazon-payments-magento-2-plugin",
+    "commit": "d8c8dd607d9822c6b9bfbd5c4dcc5abd57f500d8",
+    "module": "Amazon_Pay"
+   },
+   {
+    "repository": "avadev/Avalara-AvaTax-for-Magento2",
+    "commit": "b45dc37440f4b747b56c238e340eba49fcff58f9",
+    "module": "ClassyLlama_AvaTax"
+   },
+   {
+    "repository": "avadev/Avalara-AvaTax-for-Magento2",
+    "commit": "b45dc37440f4b747b56c238e340eba49fcff58f9",
+    "module": "Avalara_BaseProvider"
+   },
+   {
+    "repository": "baldwin-agency/magento2-module-image-cleanup",
+    "commit": "e7ee431044386eb9318ad64d9423877934300644",
+    "module": "Baldwin_ImageCleanup"
+   },
+   {
+    "repository": "bitbull-team/magento2-module-newsletterpopup",
+    "commit": "871792ff2a1fe08f388649f45366d0ffa3db84fc",
+    "module": "Bitbull_NewsletterPopup"
+   },
+   {
+    "repository": "boolfly/momo-wallet",
+    "commit": "fc99e76632660b4824b596cc0518e3a4ec13cd50",
+    "module": "Boolfly_MomoWallet"
+   },
+   {
+    "repository": "buckaroo-it/Magento2",
+    "commit": "976b3a582b4a71ee14bffe500dd8a727f56712d9",
+    "module": "Buckaroo_Magento2"
+   },
+   {
+    "repository": "checkout/checkout-magento2-plugin",
+    "commit": "bb2e1c04d3fc873cb07486446a1d9b7796e90e60",
+    "module": "CheckoutCom_Magento2"
+   },
+   {
+    "repository": "clerkio/clerk-magento2",
+    "commit": "9554923d63dd98c412f9763d20ae4854479c2fe4",
+    "module": "Clerk_Clerk"
+   },
+   {
+    "repository": "ctidigital/magento2-configurator",
+    "commit": "67d4c789eeb508edd0a15a062c8fdbb534e7e983",
+    "module": "CtiDigital_Configurator"
+   },
+   {
+    "repository": "doofinder/doofinder-magento2",
+    "commit": "fdb45214cc09cad72e849991be8989d874e0d368",
+    "module": "Doofinder_Feed"
+   },
+   {
+    "repository": "dotmailer/dotmailer-magento2-extension",
+    "commit": "216af0c41e0da7d069d3456a72f000b1b0715008",
+    "module": "Dotdigitalgroup_Email"
+   },
+   {
+    "repository": "ecommpro/custom-currency",
+    "commit": "9f43d6a69ca7e34f28b084f5a1f55bbf3e0a3ab5",
+    "module": "EcommPro_CustomCurrency"
+   },
+   {
+    "repository": "elgentos/magento2-prismicio",
+    "commit": "7e416a4363fccb66d7ddd27988a86ff24a0b8631",
+    "module": "Elgentos_PrismicIO"
+   },
+   {
+    "repository": "emartech/magento2-extension",
+    "commit": "54a0b989d5e296a52230b1340bce7e7c2101405d",
+    "module": "Emartech_Emarsys"
+   },
+   {
+    "repository": "firebearstudio/importexportfree",
+    "commit": "3cec6d7f0b7e29223e39dba9b138af5b83dbf67e",
+    "module": "Firebear_ImportExport"
+   },
+   {
+    "repository": "flurrybox/enhanced-privacy",
+    "commit": "31ff4b9f1f89f55f7681f3d1d0d498f449a9ebf9",
+    "module": "Flurrybox_EnhancedPrivacy"
+   },
+   {
+    "repository": "galacticlabs/customer-group-payment-filters",
+    "commit": "8573d24431af478faf4942e7baa9fe82d04f080c",
+    "module": "GalacticLabs_CustomerGroupPaymentFilters"
+   },
+   {
+    "repository": "hryvinskyi/magento2-quickview",
+    "commit": "3f126c28fc88b24f9e37470b02122eb5cf293d55",
+    "module": "Script_QuickView"
+   },
+   {
+    "repository": "hungersoft/magento2-image-clean",
+    "commit": "6a0252e477963fd2f83b5a6b2f53dcc48b347f4f",
+    "module": "HS_ImageClean"
+   },
+   {
+    "repository": "hyva-themes/magento2-hyva-admin",
+    "commit": "1946f35b3212e58ff725f465dde1ab353699dd58",
+    "module": "Hyva_Admin"
+   },
+   {
+    "repository": "justbetter/magento2-akeneo-bundle",
+    "commit": "a50f37f18b9d6182202cade8f661d6e5f4e588c9",
+    "module": "JustBetter_AkeneoBundle"
+   },
+   {
+    "repository": "karliuka/m2.Bitcoin",
+    "commit": "b3d6e94330b3601caea077870c01fb6a8afdd631",
+    "module": "Faonni_Bitcoin"
+   },
+   {
+    "repository": "karliuka/m2.SmartCategory",
+    "commit": "481e7d4e0c390f40cd75031ae110eb5a1ee2dc1e",
+    "module": "Faonni_SmartCategory"
+   },
+   {
+    "repository": "kirmorozov/mage-postgres-compatibility",
+    "commit": "b39d598a3ba7ee70fe491adf54b3e54a713f6cf6",
+    "module": "Morozov_PgCompat"
+   },
+   {
+    "repository": "lizardmedia/product-attachments-magento2",
+    "commit": "4265af85c251ce726538b881a1f461f217f7f2df",
+    "module": "LizardMedia_ProductAttachment"
+   },
+   {
+    "repository": "macopedia/magento2-allegro",
+    "commit": "9e9640531c5871b3934538f4eb752c7fade626cd",
+    "module": "Macopedia_Allegro"
+   },
+   {
+    "repository": "magefan/module-auto-related-product",
+    "commit": "2223722edcd02a3de1b2bd0fc7ab3df8d2b643ec",
+    "module": "Magefan_AutoRelatedProduct"
+   },
+   {
+    "repository": "magefan/module-blog",
+    "commit": "e23b114c50b3024830141b2134b02096374987e6",
+    "module": "Magefan_Blog"
+   },
+   {
+    "repository": "mageplaza/magento-2-blog",
+    "commit": "e72208df5f6ebfaa67d272ddaf3e42cf04b5284e",
+    "module": "Mageplaza_Blog"
+   },
+   {
+    "repository": "mageplaza/magento-2-smtp",
+    "commit": "429f4da27b58c9bd43e92a57c9f340543b7993db",
+    "module": "Mageplaza_Smtp"
+   },
+   {
+    "repository": "mageplaza/magento-2-social-login",
+    "commit": "c5a5541630edcbd0bc476b640bdb06796e12b616",
+    "module": "Mageplaza_SocialLogin"
+   },
+   {
+    "repository": "magepow/magento-2-categories",
+    "commit": "30e7c96dd96200e1af3f1be9ea21f82878943cc6",
+    "module": "Magepow_Categories"
+   },
+   {
+    "repository": "mageprince/magento2-buynow",
+    "commit": "df2561d4400f3f0b76a59e7b89ae28d5568fc540",
+    "module": "Mageprince_BuyNow"
+   },
+   {
+    "repository": "magetop/magento2-ajax-cart",
+    "commit": "39fc705b7f0862c7835efd48be9137b9cdcc4d0d",
+    "module": "Magetop_AjaxCartPro"
+   },
+   {
+    "repository": "mailchimp/mc-magento2",
+    "commit": "8c3d163a770ea90512f96c4b21c7ecd17ee3b142",
+    "module": "Ebizmarts_MailChimp"
+   },
+   {
+    "repository": "markshust/magento2-module-ordergrid",
+    "commit": "35c5f388cdc5f82383f32be0149212092c32bf60",
+    "module": "MarkShust_OrderGrid"
+   },
+   {
+    "repository": "mcspronko/liqpay-magento2",
+    "commit": "acd9f25afe8ce98e437c2332c575124b41067e41",
+    "module": "Pronko_LiqPayGateway"
+   },
+   {
+    "repository": "mollie/magento2",
+    "commit": "7553c8a9bd7ec4a4302449c026aa9145f4731fc3",
+    "module": "Mollie_Payment"
+   },
+   {
+    "repository": "nans/Magestudy",
+    "commit": "f3e556ecb7dfd1f5fa3c6411e56d0c9738b0c16c",
+    "module": "Magestudy_CustomerEditTab"
+   },
+   {
+    "repository": "nans/Magestudy",
+    "commit": "f3e556ecb7dfd1f5fa3c6411e56d0c9738b0c16c",
+    "module": "Magestudy_Customjs"
+   },
+   {
+    "repository": "nans/Magestudy",
+    "commit": "f3e556ecb7dfd1f5fa3c6411e56d0c9738b0c16c",
+    "module": "Magestudy_SimpleCrud"
+   },
+   {
+    "repository": "nans/Magestudy",
+    "commit": "f3e556ecb7dfd1f5fa3c6411e56d0c9738b0c16c",
+    "module": "Magestudy_SearchCriteria"
+   },
+   {
+    "repository": "nans/Magestudy",
+    "commit": "f3e556ecb7dfd1f5fa3c6411e56d0c9738b0c16c",
+    "module": "Magestudy_ProductExtensionAttribute"
+   },
+   {
+    "repository": "nans/Magestudy",
+    "commit": "f3e556ecb7dfd1f5fa3c6411e56d0c9738b0c16c",
+    "module": "Magestudy_AddCustomerAddressField"
+   },
+   {
+    "repository": "opengento/magento2-saleable",
+    "commit": "a1c4b534ce05f0a8c6405235245f2918880ecb0b",
+    "module": "Opengento_Saleable"
+   },
+   {
+    "repository": "osmansorkar/MultiCart",
+    "commit": "8899b17138e723089c44c40601b094e660e553d2",
+    "module": "OsmanSorkar_MultiCart"
+   },
+   {
+    "repository": "pagseguro/magento2",
+    "commit": "d86250385c73e7cc87f7b5987c3b8e946b40084c",
+    "module": "UOL_PagSeguro"
+   },
+   {
+    "repository": "postnl/postnl-magento2",
+    "commit": "5e4b9ea75411f74364be5a3e6c38fcb2c8d12aa2",
+    "module": "TIG_PostNL"
+   },
+   {
+    "repository": "r-martins/PagSeguro-Magento-Transparente-M2",
+    "commit": "abeca67fb759329ae98323aa2beb22e421e32752",
+    "module": "RicardoMartins_PagSeguro"
+   },
+   {
+    "repository": "roma-glushko/magento2-dev-plus-exam",
+    "commit": "7b019ffedb208ef0b6e6c10b906f380fba7a47f6",
+    "module": "Training_WorkingWithDatabases"
+   },
+   {
+    "repository": "run-as-root/magento2-prometheus-exporter",
+    "commit": "8833d6b52ba2c84e9a89b0dd4c5a84bc7cb347e0",
+    "module": "RunAsRoot_PrometheusExporter"
+   },
+   {
+    "repository": "scandiwebcom/Menu-Manager-for-Magento-2-by-Scandiweb",
+    "commit": "8b5f7e2c3b31eee5fe69a320e2834490389be133",
+    "module": "Scandiweb_Menumanager"
+   },
+   {
+    "repository": "shockwavemk/magento2-module-mail",
+    "commit": "22929cfe0fd78770783487994cd53333a41c3d4b",
+    "module": "Shockwavemk_Mail_Base"
+   },
+   {
+    "repository": "staempfli/magento2-module-seo",
+    "commit": "a7ceabcb328637cfa57769b67d07e23f2b88086d",
+    "module": "Staempfli_Seo"
+   },
+   {
+    "repository": "subscribepro/subscribepro-magento2-ext",
+    "commit": "96f0e960683839268a1521f8f012849a3441cea5",
+    "module": "Swarming_SubscribePro"
+   },
+   {
+    "repository": "swissup/module-marketplace",
+    "commit": "700dd3cedfa68377f75da35ce5749e752dc89d83",
+    "module": "Swissup_Marketplace"
+   },
+   {
+    "repository": "swissup/module-search-mysql-legacy",
+    "commit": "7ff15212ab8808f8e1ceb940360989dc789e5702",
+    "module": "Swissup_SearchMysqlLegacy"
+   },
+   {
+    "repository": "taxjar/taxjar-magento2-extension",
+    "commit": "52a44a48730725b9fc6736dca7259be069ead79c",
+    "module": "Taxjar_SalesTax"
+   },
+   {
+    "repository": "techdivision/indexsuspender",
+    "commit": "b6a6ab4ebba08e99087aff2b5b9c6e5bc3c2c5ed",
+    "module": "TechDivision_IndexSuspender"
+   },
+   {
+    "repository": "theshreyas/magento-2-quickies",
+    "commit": "9cd362af3e9c5381e3305d8b69ce7dce285a91c6",
+    "module": "Razorpay_Magento"
+   },
+   {
+    "repository": "tiagosampaio/zpay-magento2",
+    "commit": "bdefaa9d61c58f5122c6c238183fbac2937fa0cf",
+    "module": "ZPay_Standard"
+   },
+   {
+    "repository": "vutrankien/magento2-ajax-cart-quick",
+    "commit": "27a2c5619f1622c2bd446dd848a883113be8f03d",
+    "module": "Magebay_AjaxCartPro"
+   },
+   {
+    "repository": "wagento/sms-notifications",
+    "commit": "efb0b6f1ea7c7cdf32d6731a303cd0cda3341912",
+    "module": "Wagento_SMSNotifications"
+   }
+  ],
+  "2025-04-08": [
+   {
+    "repository": "Adyen/adyen-magento2",
+    "commit": "d0dc63a0bb009de6f23c5651b4151faf752a2405",
+    "module": "Adyen_Payment"
+   },
+   {
+    "repository": "DivanteLtd/magento2-pimcore-bridge",
+    "commit": "884a7af04f8f71e9fcf6cdc03b37003f4feedf12",
+    "module": "Divante_PimcoreIntegration"
+   },
+   {
+    "repository": "FACT-Finder-Web-Components/magento2-module",
+    "commit": "3cd1680e83cc46b22f75b89f4bb56fbe2dfd8f83",
+    "module": "Omikron_Factfinder"
+   },
+   {
+    "repository": "Worldpay/Worldpay-Magento2-CG",
+    "commit": "48e3fb7de4ce62ac6d663f0d9eb4f5daf64c3eea",
+    "module": "Sapient_Worldpay"
+   },
+   {
+    "repository": "avadev/Avalara-AvaTax-for-Magento2",
+    "commit": "6699373e8f79c9ab534f5dfb7cb6cbb32027e85f",
+    "module": "ClassyLlama_AvaTax"
+   },
+   {
+    "repository": "avadev/Avalara-AvaTax-for-Magento2",
+    "commit": "6699373e8f79c9ab534f5dfb7cb6cbb32027e85f",
+    "module": "Avalara_BaseProvider"
+   },
+   {
+    "repository": "dotmailer/dotmailer-magento2-extension",
+    "commit": "ae387e64b403b8cea425aff9d1c58d46e2eb3b8f",
+    "module": "Dotdigitalgroup_Email"
+   },
+   {
+    "repository": "hryvinskyi/magento2-invisible-captcha",
+    "commit": "4ad44e68feb7ae2dc150f768f660c4dec18b1634",
+    "module": "Hryvinskyi_InvisibleCaptcha"
+   },
+   {
+    "repository": "hyva-themes/magento2-hyva-admin",
+    "commit": "55bd09401f265a4b7457a2f94a47cc9ac388d2ae",
+    "module": "Hyva_Admin"
+   },
+   {
+    "repository": "jetrails/magento2-cloudflare",
+    "commit": "f645567ca45254b5f46d158a337a94cefa75d576",
+    "module": "JetRails_Cloudflare"
+   },
+   {
+    "repository": "kirmorozov/mage-postgres-compatibility",
+    "commit": "b39d598a3ba7ee70fe491adf54b3e54a713f6cf6",
+    "module": "Morozov_PgCompat"
+   },
+   {
+    "repository": "macopedia/magento2-allegro",
+    "commit": "403ed93af304bb97d613a2a369c18ad100d05271",
+    "module": "Macopedia_Allegro"
+   },
+   {
+    "repository": "magefan/module-blog",
+    "commit": "ba80b638174b2761d432658d7de6def9aef4f0c0",
+    "module": "Magefan_Blog"
+   },
+   {
+    "repository": "mageplaza/magento-2-smtp",
+    "commit": "757f657583500338c5c5331de6c5ec5a5652f04b",
+    "module": "Mageplaza_Smtp"
+   },
+   {
+    "repository": "postnl/postnl-magento2",
+    "commit": "684d5f193c48eba82d63da1450aad2985e37c406",
+    "module": "TIG_PostNL"
+   },
+   {
+    "repository": "tiagosampaio/zpay-magento2",
+    "commit": "bdefaa9d61c58f5122c6c238183fbac2937fa0cf",
+    "module": "ZPay_Standard"
+   },
+   {
+    "repository": "wagento/sms-notifications",
+    "commit": "efb0b6f1ea7c7cdf32d6731a303cd0cda3341912",
+    "module": "Wagento_SMSNotifications"
+   }
+  ]
+ }
+}

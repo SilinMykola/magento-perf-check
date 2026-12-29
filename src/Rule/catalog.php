@@ -289,12 +289,12 @@ return [
         new Source(SourceLevel::B, 'https://github.com/magento/magento2/blob/d846142a3ab8b49597dfb8bd7508d875efdab19a/composer.json#L85', 'Magento 2.4.6 requires symfony/console ^5.4; 2.4.5-p11 (composer.json#L76 at ef1ad91d) and 2.4.4-p12 (#L81 at 52b27a02) require ~5.4.0, earlier patches ~4.4.0.'),
         new Source(SourceLevel::B, 'https://github.com/symfony/console/blob/c4ba980ca61a9eb18ee6bcc73f28e475852bb1ed/Command/Command.php#L298-L302', 'Symfony Console 5.4 throws a TypeError when execute() returns a non-int; 4.4 only triggered a deprecation.'),
     ], ['magentoPerf.consoleCommandExecuteResult' => null], ['2.4.4-p12', '2.4.5-p11', '2.4.6']),
-    new RuleDefinition('U-JS-01', 'success(), error() or complete() on a jqXHR, which jquery-migrate added back until Magento 2.4.6', Severity::Error, RuleStatus::Experimental, [
+    new RuleDefinition('U-JS-01', 'success(), error() or complete() on a jqXHR, which jquery-migrate added back until Magento 2.4.6', Severity::Error, RuleStatus::Default, [
         $a('https://experienceleague.adobe.com/en/docs/commerce-operations/release/notes/magento-open-source/2-4-6', '"jquery-migrate has been removed from the Commerce and Magento Open Source code bases." (GitHub-21406)'),
         new Source(SourceLevel::B, 'https://github.com/magento/magento2/blob/1df4565907d40f14ee1c753cc2de2ce567bfa8d7/app/code/Magento/Theme/view/base/requirejs-config.js#L79-L81', 'Up to 2.4.5, every page loads jquery/jquery-migrate through the top-level deps; the 2.4.6 file (d846142a) has no such entry.'),
         new Source(SourceLevel::B, 'https://github.com/magento/magento2/blob/1df4565907d40f14ee1c753cc2de2ce567bfa8d7/lib/web/jquery/jquery-migrate.js#L309-L314', 'jquery-migrate adds success, error and complete to every jqXHR, as deprecated aliases of done, fail and always, which jQuery 3 removed.'),
     ], [], ['2.4.6']),
-    new RuleDefinition('U-LOG-01', 'addError(), addInfo() and the other Monolog 1 methods that Monolog 2 removed (Magento 2.4.4)', Severity::Error, RuleStatus::Experimental, [
+    new RuleDefinition('U-LOG-01', 'addError(), addInfo() and the other Monolog 1 methods that Monolog 2 removed (Magento 2.4.4)', Severity::Error, RuleStatus::Default, [
         new Source(SourceLevel::B, 'https://github.com/magento/magento2/blob/0f9a056c8d83c4f319626b3e56ec52a533999f25/composer.json#L74', 'Magento 2.4.4 requires monolog/monolog ^2.3; 2.4.3 to 2.4.3-p3 require ^1.17 (composer.json#L70 at 4c36116d).'),
         new Source(SourceLevel::C, 'https://github.com/Seldaek/monolog/blob/68545165e19249013afd1d6f7485aecff07a2d22/UPGRADE.md#L6-L7', 'Monolog 2.0 "Removed non-PSR-3 methods to add records, all the add* (e.g. addWarning) methods as well as emerg, crit, err and warn."'),
         new Source(SourceLevel::C, 'https://github.com/Seldaek/monolog/blob/904713c5929655dc9b97288b69cfeedad610c9a1/src/Monolog/Logger.php#L401-L495', 'Monolog 1.27.1 Logger declares addDebug() to addEmergency(); 2.3.0 (df991fd8) has none of them.'),
@@ -332,4 +332,37 @@ return [
         $a('https://developer.adobe.com/commerce/webapi/graphql/usage/caching/', '"Adding factors could generate too many unique cache keys, thereby reducing the number of caching hits and affecting performance."'),
         $b('app/code/Magento/GraphQlCache/Model/CacheId/CacheIdCalculator.php#L89-L104', 'Every provider value goes into the hash of the cache id.'),
     ]),
+    new RuleDefinition('P-LOOP-13', 'Database adapter fetch once per item of a loop', Severity::Warning, RuleStatus::Default, [
+        $a($extensionPerformance, '"Running SQL queries in a loop often results in a performance bottleneck."'),
+        $a($codeReview, '"Are queries executed in a loop? This loop can be outside of the edited files."'),
+        $b('lib/internal/Magento/Framework/DB/Adapter/AdapterInterface.php#L544-L603', 'fetchAll(), fetchRow(), fetchAssoc(), fetchCol(), fetchPairs() and fetchOne() each run the statement they are given.'),
+    ], ['magentoPerf.loopAdapterQuery' => null]),
+    new RuleDefinition('P-LOOP-14', 'Database adapter insert, update or delete once per item of a loop', Severity::Info, RuleStatus::Experimental, [
+        $a($extensionPerformance, '"Running SQL queries in a loop often results in a performance bottleneck."'),
+        $b('lib/internal/Magento/Framework/DB/Adapter/Pdo/Mysql.php#L2180-L2300', 'insertOnDuplicate() and insertMultiple() write many rows with one statement.'),
+    ], ['magentoPerf.loopAdapterWrite' => null]),
+    new RuleDefinition('P-EXT-03', 'Magento HTTP client used without a timeout', Severity::Warning, RuleStatus::Experimental, [
+        $b('lib/internal/Magento/Framework/HTTP/Client/Curl.php#L75-L79', 'The request timeout of the client is 300 seconds until setTimeout() changes it.'),
+        $b('lib/internal/Magento/Framework/HTTP/Client/Curl.php#L386-L388', 'makeRequest() passes that value to curl as CURLOPT_TIMEOUT.'),
+        $b('app/etc/di.xml#L215', 'Magento\Framework\HTTP\ClientInterface is this client.'),
+        $a('https://experienceleague.adobe.com/en/docs/commerce-operations/implementation-playbook/best-practices/maintenance/backend-performance', 'Lists third-party API calls among what to analyze when the backend is slow.'),
+    ], ['magentoPerf.httpClientWithoutTimeout' => null]),
+    new RuleDefinition('X-DB-03', 'db_schema.xml index that is the start of a longer key', Severity::Info, RuleStatus::Experimental, [
+        $a($extensionPerformance, 'Indexes "are regenerated during every table INSERT or UPDATE. That can hit performance; only add indexes when necessary."'),
+        new Source(SourceLevel::C, 'https://dev.mysql.com/doc/refman/8.4/en/multiple-column-indexes.html', 'MySQL can use any leftmost prefix of a multiple-column index to look up rows.'),
+    ]),
+    new RuleDefinition('U-LIB-01', 'Zend Framework 1 class that Magento does not install from 2.4.6', Severity::Error, RuleStatus::Experimental, [
+        $a('https://developer.adobe.com/commerce/php/development/backward-incompatible-changes/', '2.4.6: Zend_Filter, Zend_HTTP, Zend_Json and Zend_Validate replaced with laminas-filter, laminas-http, laminas-json and laminas-validator.'),
+        new Source(SourceLevel::B, 'https://github.com/magento/magento2/blob/1df4565907d40f14ee1c753cc2de2ce567bfa8d7/composer.json#L69', 'Magento 2.4.5 requires magento/zendframework1; so do 2.4.4-p13 and 2.4.5-p14.'),
+        new Source(SourceLevel::B, 'https://github.com/magento/magento2/blob/d846142a3ab8b49597dfb8bd7508d875efdab19a/composer.json#L75-L77', '2.4.6 requires only magento/zend-cache, zend-db and zend-pdf instead.'),
+    ], ['magentoPerf.removedZendClass' => null], ['2.4.6']),
+    new RuleDefinition('U-LIB-02', 'Laminas class of a package that Magento does not install from 2.4.8', Severity::Error, RuleStatus::Experimental, [
+        new Source(SourceLevel::B, 'https://github.com/magento/magento2/blob/fcebd3a4ad2a6863af2e2092f5e548cbd81cb0f8/composer.json#L49-L62', 'Magento 2.4.7 requires laminas-db, laminas-file, laminas-mail, laminas-mime and laminas-oauth; its composer.lock also has laminas-crypt and laminas-math.'),
+        new Source(SourceLevel::B, 'https://github.com/magento/magento2/blob/94b8544e82fd84d1443060cddb5481b7fd462de2/composer.json#L88', '2.4.8 requires none of them, and its composer.lock has none; it sends mail through symfony/mailer.'),
+    ], ['magentoPerf.removedLaminasClass' => null], ['2.4.8']),
+    new RuleDefinition('U-LOG-02', 'Monolog handler, formatter or processor that takes the record as an array (Magento 2.4.8, Monolog 3)', Severity::Error, RuleStatus::Default, [
+        $a('https://developer.adobe.com/commerce/php/development/backward-incompatible-changes/', '2.4.8, Upgraded monolog/monolog dependency: "The argument type needs to be updated to LogRecord $record instead of array $record."'),
+        new Source(SourceLevel::B, 'https://github.com/magento/magento2/blob/94b8544e82fd84d1443060cddb5481b7fd462de2/composer.json#L76', 'Magento 2.4.8 requires monolog/monolog ^3.6; 2.4.7 (composer.json#L78 at fcebd3a4) requires ^2.7.'),
+        $b('lib/internal/Magento/Framework/Logger/Handler/Base.php#L91', 'The handler that modules extend declares write(LogRecord $record).'),
+    ], ['magentoPerf.monologRecordParameter' => null], ['2.4.8']),
 ];

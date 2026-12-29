@@ -41,6 +41,7 @@ use Silin\MagentoPerfCheck\Xml\Rule\JqueryUiBundleRule;
 use Silin\MagentoPerfCheck\Xml\Rule\JqXhrMigrateMethodRule;
 use Silin\MagentoPerfCheck\Xml\Rule\NonCacheableBlockRule;
 use Silin\MagentoPerfCheck\Xml\Rule\ObserverEventRule;
+use Silin\MagentoPerfCheck\Xml\Rule\PrefixIndexRule;
 use Silin\MagentoPerfCheck\Xml\Rule\RedundantIndexRule;
 use Silin\MagentoPerfCheck\Xml\Rule\RequireJsDepsRule;
 use Silin\MagentoPerfCheck\Xml\Rule\SectionInvalidationRule;
@@ -372,6 +373,7 @@ final class Application
             new TableWithoutPrimaryKeyRule($index),
             new CacheIdentityRule(),
             new RedundantIndexRule(),
+            new PrefixIndexRule(),
             new GlobalAreaRule(),
             new CacheIdFactorRule(),
             new HeadScriptRule(),

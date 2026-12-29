@@ -16,6 +16,7 @@ use Silin\MagentoPerfCheck\Xml\Rule\IndexerWithoutMviewRule;
 use Silin\MagentoPerfCheck\Xml\Rule\JqueryUiBundleRule;
 use Silin\MagentoPerfCheck\Xml\Rule\NonCacheableBlockRule;
 use Silin\MagentoPerfCheck\Xml\Rule\ObserverEventRule;
+use Silin\MagentoPerfCheck\Xml\Rule\PrefixIndexRule;
 use Silin\MagentoPerfCheck\Xml\Rule\RedundantIndexRule;
 use Silin\MagentoPerfCheck\Xml\Rule\RequireJsDepsRule;
 use Silin\MagentoPerfCheck\Xml\Rule\SectionInvalidationRule;
@@ -50,6 +51,7 @@ final class XmlRulesGoldenTest extends TestCase
             new IndexerWithoutMviewRule($index),
             new TableWithoutPrimaryKeyRule($index),
             new RedundantIndexRule(),
+            new PrefixIndexRule(),
             new GlobalAreaRule(),
             new CacheIdFactorRule(),
             new HeadScriptRule(),

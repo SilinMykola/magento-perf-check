@@ -48,6 +48,28 @@ namespace Magento\Framework\HTTP\Client {
         {
             return '';
         }
+
+        public function setTimeout(int $value): void
+        {
+        }
+
+        /** @param mixed $value */
+        public function setOption(int $name, $value): void
+        {
+        }
+
+        /** @param array<int, mixed> $options */
+        public function setOptions(array $options): void
+        {
+        }
+    }
+
+    class CurlFactory
+    {
+        public function create(): Curl
+        {
+            return new Curl();
+        }
     }
 }
 
