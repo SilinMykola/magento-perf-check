@@ -21,7 +21,7 @@ final class ProjectIndexBuilder
 
     /** Indexed files, relative to a module's etc/ directory; * is one area directory. */
     /** Part of the cache key: raise it when the same files start to give a different index. */
-    private const INDEX_VERSION = 11;
+    private const INDEX_VERSION = 12;
 
     private const MODULE_CONFIG = 'app/etc/config.php';
 
@@ -42,7 +42,7 @@ final class ProjectIndexBuilder
         $files = $this->indexedFiles($projectRoot, $modules);
         $layouts = LayoutHandles::layoutFiles($projectRoot, $modules);
 
-        $cacheFile = $this->cacheFile($projectRoot, $this->fingerprintOf($modules, $files, [...$layouts, ...self::routeFiles($modules)]));
+        $cacheFile = $this->cacheFile($projectRoot, $this->fingerprintOf($modules, $files, [...$layouts, ...self::routeFiles($modules), ...self::configFiles($modules)]));
         if (is_file($cacheFile)) {
             $data = json_decode((string) file_get_contents($cacheFile), true);
             if (is_array($data)) {
@@ -324,7 +324,7 @@ final class ProjectIndexBuilder
      *
      * @param array<string, string> $modules
      * @param list<string> $layouts
-     * @return array{array<string, list<string>>, array<string, true>}
+     * @return array{array<string, list<string>>, array<string, true>, array<string, true>, bool, array<string, true>}
      */
     private function layoutPlacements(string $projectRoot, array $modules, array $layouts): array
     {
@@ -332,12 +332,23 @@ final class ProjectIndexBuilder
         $names = [];
         $nonCacheable = [];
         $removed = [];
+        $templates = [];
+        $hiddenNames = [];
+        $updates = [];
         foreach ($layouts as $file) {
             $xpath = $this->load($file);
             if ($xpath === null) {
                 continue;
             }
             $handle = basename($file, '.xml');
+            $templates[$handle] ??= [];
+            array_push($templates[$handle], ...$this->templatesIn($xpath, self::moduleOfLayout($file, $modules)));
+            foreach ($this->elements($xpath, '//referenceBlock[@remove="true" or @display="false"] | //referenceContainer[@remove="true" or @display="false"]') as $hidden) {
+                $hiddenNames[$handle][$hidden->getAttribute('name')] = true;
+            }
+            foreach ($this->elements($xpath, '/*/update[@handle]') as $update) {
+                $updates[$handle][$update->getAttribute('handle')] = true;
+            }
             $classes = array_map(static fn (DOMElement $block): string => $block->getAttribute('class'), $this->elements($xpath, '//block[@class] | //referenceBlock[@class]'));
             foreach ($this->elements($xpath, '//argument | //item') as $argument) {
                 if ($this->xsiType($argument) === 'object' && trim($argument->textContent) !== '') {
@@ -396,14 +407,202 @@ final class ProjectIndexBuilder
             $byName[$names[$key]] = array_map('strval', array_keys($in));
         }
 
-        return [$byName, $uncacheable];
+        return [$byName, $uncacheable, self::checkoutTemplateFiles($projectRoot, $modules, $templates, $updates, $hiddenNames), $this->checkoutCspReportOnly($modules), $this->cspScriptHashes($modules)];
+    }
+
+    /** The page whose Content Security Policy Magento enforces from 2.4.7 (Magento_Checkout's config.xml). */
+    private const CHECKOUT_HANDLE = 'checkout_index_index';
+
+    /**
+     * Containers of Magento's "empty" and "checkout" page layouts and of Magento_Theme's default.xml that the
+     * checkout page keeps. The header and footer containers belong to the 1column layout and are not on it.
+     */
+    private const CHECKOUT_CONTAINERS = [
+        'root', 'after.body.start', 'page.wrapper', 'global.notices', 'main.content', 'columns.top', 'columns', 'main',
+        'page.bottom.container', 'before.body.end', 'head.additional', 'content', 'content.top', 'content.aside',
+        'content.bottom', 'checkout.header.container', 'checkout.header.wrapper',
+    ];
+
+    /**
+     * The templates a layout file gives to blocks, as "Module_Name::path": the template attribute of a block or of
+     * a reference to one, and a template argument. A name without a module is that of the block's class, or of the
+     * module that the layout file belongs to. With each, the names of the block and of the elements around it,
+     * outermost first.
+     *
+     * @return list<array{template: string, names: list<string>}>
+     */
+    private function templatesIn(DOMXPath $xpath, string $layoutModule): array
+    {
+        $templates = [];
+        $nodes = $this->elements($xpath, '//block[@template] | //referenceBlock[@template] | //argument[@name="template"] | //action[@method="setTemplate"]/argument');
+        foreach ($nodes as $node) {
+            $template = trim($node->hasAttribute('template') ? $node->getAttribute('template') : $node->textContent);
+            if (!str_ends_with($template, '.phtml')) {
+                continue;
+            }
+            for ($block = $node; $block instanceof DOMElement && !in_array($block->tagName, ['block', 'referenceBlock'], true); $block = $block->parentNode) {
+                continue;
+            }
+            if (!str_contains($template, '::')) {
+                $class = $block instanceof DOMElement ? explode('\\', ltrim(trim($block->getAttribute('class')), '\\')) : [];
+                $module = count($class) > 2 && $class[1] !== 'Framework' ? $class[0] . '_' . $class[1] : $layoutModule;
+                $template = $module . '::' . $template;
+            }
+            $names = [];
+            for ($element = $block; $element instanceof DOMElement; $element = $element->parentNode) {
+                if (in_array($element->tagName, ['block', 'referenceBlock', 'container', 'referenceContainer'], true)) {
+                    array_unshift($names, $element->getAttribute('name'));
+                }
+            }
+            $templates[] = ['template' => $template, 'names' => $names];
+        }
+
+        return $templates;
+    }
+
+    /**
+     * The module a layout file belongs to: the directory "Vendor_Module" of a theme, or the module it lies in.
+     *
+     * @param array<string, string> $modules
+     */
+    private static function moduleOfLayout(string $file, array $modules): string
+    {
+        $file = str_replace('\\', '/', $file);
+        foreach ($modules as $root => $module) {
+            if (str_starts_with($file, str_replace('\\', '/', $root) . '/view/')) {
+                return $module;
+            }
+        }
+
+        return preg_match('#/([A-Za-z0-9]+_[A-Za-z0-9]+)/layout/#', $file, $match) === 1 ? $match[1] : '';
+    }
+
+    /**
+     * The files of the templates on the checkout page: in the module, and in every frontend theme that overrides the
+     * template. A template is on the page when checkout_index_index or a handle it includes places it, or when
+     * default (or a handle it includes) places it in a container that the checkout page keeps. One that the
+     * checkout handles remove or hide, by its block or by an element around it, is not.
+     *
+     * @param array<string, string> $modules
+     * @param array<string, list<array{template: string, names: list<string>}>> $templates by handle
+     * @param array<string, array<string, true>> $updates handle => handles it includes
+     * @param array<string, array<string, true>> $hiddenNames handle => names it removes or hides
+     * @return array<string, true> real paths
+     */
+    private static function checkoutTemplateFiles(string $projectRoot, array $modules, array $templates, array $updates, array $hiddenNames): array
+    {
+        $closure = static function (string $start) use ($updates): array {
+            $handles = [];
+            $queue = [$start];
+            while (($handle = array_pop($queue)) !== null) {
+                if (!isset($handles[$handle])) {
+                    $handles[$handle] = true;
+                    array_push($queue, ...array_map('strval', array_keys($updates[$handle] ?? [])));
+                }
+            }
+
+            return array_map('strval', array_keys($handles));
+        };
+        $checkout = $closure(self::CHECKOUT_HANDLE);
+        $hidden = [];
+        foreach ($checkout as $handle) {
+            $hidden += $hiddenNames[$handle] ?? [];
+        }
+        $placed = [];
+        foreach ([[$checkout, false], [$closure('default'), true]] as [$handles, $keptContainersOnly]) {
+            foreach ($handles as $handle) {
+                foreach ($templates[$handle] ?? [] as ['template' => $template, 'names' => $names]) {
+                    if (array_intersect_key(array_flip($names), $hidden) !== []
+                        || ($keptContainersOnly && !in_array($names[0] ?? 'root', self::CHECKOUT_CONTAINERS, true))
+                    ) {
+                        continue;
+                    }
+                    $placed[$template] = true;
+                }
+            }
+        }
+        $themes = [
+            ...(glob($projectRoot . '/app/design/frontend/*/*', GLOB_ONLYDIR) ?: []),
+            ...array_map('dirname', LayoutHandles::composerFrontendThemes($projectRoot)),
+        ];
+        $roots = [];
+        foreach ($modules as $root => $module) {
+            $roots[$module][] = $root;
+        }
+        $files = [];
+        foreach (array_keys($placed) as $template) {
+            [$module, $path] = explode('::', (string) $template, 2);
+            $candidates = array_map(static fn (string $theme): string => $theme . '/' . $module . '/templates/' . $path, $themes);
+            foreach ($roots[$module] ?? [] as $root) {
+                $candidates[] = $root . '/view/frontend/templates/' . $path;
+                $candidates[] = $root . '/view/base/templates/' . $path;
+            }
+            foreach ($candidates as $candidate) {
+                $real = realpath($candidate);
+                if ($real !== false) {
+                    $files[$real] = true;
+                }
+            }
+        }
+
+        return $files;
+    }
+
+    /**
+     * @param array<string, string> $modules
+     * @return list<string>
+     */
+    private static function configFiles(array $modules): array
+    {
+        $files = [];
+        foreach (array_keys($modules) as $root) {
+            array_push($files, $root . '/etc/config.xml', $root . '/etc/csp_whitelist.xml', $root . '/etc/frontend/csp_whitelist.xml');
+        }
+
+        return array_values(array_filter($files, 'is_file'));
+    }
+
+    /**
+     * The sha256 hashes that csp_whitelist.xml files allow for script-src, Base64 as written.
+     *
+     * @param array<string, string> $modules
+     * @return array<string, true>
+     */
+    private function cspScriptHashes(array $modules): array
+    {
+        $hashes = [];
+        foreach (self::configFiles($modules) as $file) {
+            $xpath = basename($file) === 'csp_whitelist.xml' ? $this->load($file) : null;
+            foreach ($xpath === null ? [] : $this->elements($xpath, '//policy[@id="script-src" or @id="script-src-elem"]/values/value[@type="hash"]') as $value) {
+                $hashes[trim($value->textContent)] = true;
+            }
+        }
+
+        return $hashes;
+    }
+
+    /**
+     * Whether a module switches the Content Security Policy of the checkout page back to report-only.
+     *
+     * @param array<string, string> $modules
+     */
+    private function checkoutCspReportOnly(array $modules): bool
+    {
+        foreach (self::configFiles($modules) as $file) {
+            $xpath = basename($file) === 'config.xml' ? $this->load($file) : null;
+            if ($xpath !== null && $this->elements($xpath, '/config/default/csp/mode/storefront_' . self::CHECKOUT_HANDLE . '/report_only[normalize-space() = "1"]') !== []) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
      * @param list<array{path: string, module: string, area: string, name: string}> $files
-     * @param array{array<string, list<string>>, array<string, true>} $layout
+     * @param array{array<string, list<string>>, array<string, true>, array<string, true>, bool, array<string, true>} $layout
      */
-    private function index(int $moduleCount, array $files, array $layout = [[], []]): ProjectIndex
+    private function index(int $moduleCount, array $files, array $layout = [[], [], [], false, []]): ProjectIndex
     {
         $proxies = [];
         $plugins = [];
@@ -588,6 +787,9 @@ final class ProjectIndexBuilder
             $layout[0],
             $layout[1],
             $uniqueKeys,
+            $layout[2],
+            $layout[3],
+            $layout[4],
         );
     }
 

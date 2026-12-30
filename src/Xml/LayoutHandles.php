@@ -457,7 +457,7 @@ final class LayoutHandles
      *
      * @return list<string>
      */
-    private static function composerFrontendThemes(string $projectRoot): array
+    public static function composerFrontendThemes(string $projectRoot): array
     {
         $registrations = [];
         foreach ([...(glob($projectRoot . '/vendor/*/*/registration.php') ?: []), ...(glob($projectRoot . '/vendor/*/*/src/registration.php') ?: [])] as $registration) {

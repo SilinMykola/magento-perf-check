@@ -365,4 +365,9 @@ return [
         new Source(SourceLevel::B, 'https://github.com/magento/magento2/blob/94b8544e82fd84d1443060cddb5481b7fd462de2/composer.json#L76', 'Magento 2.4.8 requires monolog/monolog ^3.6; 2.4.7 (composer.json#L78 at fcebd3a4) requires ^2.7.'),
         $b('lib/internal/Magento/Framework/Logger/Handler/Base.php#L91', 'The handler that modules extend declares write(LogRecord $record).'),
     ], ['magentoPerf.monologRecordParameter' => null], ['2.4.8']),
+    new RuleDefinition('U-CSP-01', 'Inline script without a nonce in a template of the checkout page (Magento 2.4.7, enforced CSP)', Severity::Error, RuleStatus::Experimental, [
+        $a('https://developer.adobe.com/commerce/php/development/security/content-security-policies/', 'Default configuration: "CSP is configured in restrict-mode by default for payment pages"; the header has no unsafe-inline in script-src there. Inline scripts need SecureHtmlRenderer, a nonce or a whitelisted hash.'),
+        $a('https://experienceleague.adobe.com/en/docs/commerce-operations/release/notes/magento-open-source/2-4-7', '2.4.7, Security enhancements: the default CSP configuration for payment pages in the storefront and Admin is now restrict mode, which "might block existing inline scripts on payment pages".'),
+        $b('app/code/Magento/Checkout/etc/config.xml#L60-L74', 'csp/mode/storefront_checkout_index_index/report_only is 0 and scripts/inline is 0; event_handlers stays 1.'),
+    ], ['magentoPerf.checkoutInlineScript' => null], ['2.4.7']),
 ];

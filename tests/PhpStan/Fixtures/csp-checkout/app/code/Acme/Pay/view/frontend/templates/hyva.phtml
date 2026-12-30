@@ -1,0 +1,15 @@
+<?php
+/** @var \Hyva\Theme\ViewModel\HyvaCsp $hyvaCsp */
+?>
+<script>
+    window.acmeHyva = true;
+</script>
+<?php $hyvaCsp->registerInlineScript() ?>
+<script>
+    window.acmeHyvaUnregistered = true;
+</script>
+<div></div>
+<script>
+    window.acmeHyvaSecond = true;
+</script>
+<?php $hyvaCsp->registerInlineScript(); ?>

@@ -26,6 +26,9 @@ final class ProjectIndex
      * @param array<string, list<string>> $layoutPlacements block or view model class, as written => frontend layout handles that name it
      * @param array<string, true> $uncacheableHandles handles of $layoutPlacements that no cacheable page uses
      * @param array<string, list<list<string>>> $uniqueKeys table => columns of each primary and unique constraint, lower case, for every table db_schema.xml declares
+     * @param array<string, true> $checkoutTemplates real paths of the templates that frontend layouts place on checkout_index_index
+     * @param bool $checkoutCspReportOnly a module's config.xml switches the checkout page's CSP to report-only
+     * @param array<string, true> $cspScriptHashes Base64 sha256 hashes that csp_whitelist.xml files allow for scripts
      */
     public function __construct(
         public readonly int $moduleCount,
@@ -43,6 +46,9 @@ final class ProjectIndex
         private readonly array $layoutPlacements = [],
         private readonly array $uncacheableHandles = [],
         private readonly array $uniqueKeys = [],
+        private readonly array $checkoutTemplates = [],
+        private readonly bool $checkoutCspReportOnly = false,
+        private readonly array $cspScriptHashes = [],
     ) {
         foreach (array_keys($layoutPlacements) as $class) {
             $this->placementKeys[self::normalizeClass((string) $class)] = (string) $class;
@@ -67,6 +73,29 @@ final class ProjectIndex
         }
 
         return $handles !== [];
+    }
+
+    /**
+     * Whether frontend layouts place the template on the storefront checkout page: in checkout_index_index or in a
+     * handle that it includes. The file of the module and the files of themes that override it count alike.
+     */
+    public function isCheckoutTemplate(string $file): bool
+    {
+        $real = realpath($file);
+
+        return isset($this->checkoutTemplates[$real !== false ? $real : $file]);
+    }
+
+    /** Whether a csp_whitelist.xml allows an inline script with this content by its sha256 hash. */
+    public function isWhitelistedScript(string $content): bool
+    {
+        return isset($this->cspScriptHashes[base64_encode(hash('sha256', $content, true))]);
+    }
+
+    /** Whether a module's config.xml sets csp/mode/storefront_checkout_index_index/report_only to 1. */
+    public function isCheckoutCspReportOnly(): bool
+    {
+        return $this->checkoutCspReportOnly;
     }
 
     /**
@@ -210,6 +239,9 @@ final class ProjectIndex
             'layoutPlacements' => $this->layoutPlacements,
             'uncacheableHandles' => $this->uncacheableHandles,
             'uniqueKeys' => $this->uniqueKeys,
+            'checkoutTemplates' => $this->checkoutTemplates,
+            'checkoutCspReportOnly' => $this->checkoutCspReportOnly,
+            'cspScriptHashes' => $this->cspScriptHashes,
         ];
     }
 
@@ -218,7 +250,7 @@ final class ProjectIndex
      */
     public static function fromArray(array $data): self
     {
-        /** @var array{moduleCount: int, proxyArguments: array<string, array<string, true>>, pluginClasses: array<string, true>, observers: array<string, list<array{class: string, area: string, module: string}>>, mviewViews: array<string, true>, tablesWithPrimaryKey: array<string, true>, listFieldResolvers: array<string, string>, pluginTargets: array<string, list<string>>, consoleCommands: array<string, true>, cronJobs: array<string, true>, webapiMethods: array<string, list<string>>, webapiPreferences: array<string, list<string>>, layoutPlacements: array<string, list<string>>, uncacheableHandles: array<string, true>, uniqueKeys: array<string, list<list<string>>>} $data */
+        /** @var array{moduleCount: int, proxyArguments: array<string, array<string, true>>, pluginClasses: array<string, true>, observers: array<string, list<array{class: string, area: string, module: string}>>, mviewViews: array<string, true>, tablesWithPrimaryKey: array<string, true>, listFieldResolvers: array<string, string>, pluginTargets: array<string, list<string>>, consoleCommands: array<string, true>, cronJobs: array<string, true>, webapiMethods: array<string, list<string>>, webapiPreferences: array<string, list<string>>, layoutPlacements: array<string, list<string>>, uncacheableHandles: array<string, true>, uniqueKeys: array<string, list<list<string>>>, checkoutTemplates: array<string, true>, checkoutCspReportOnly: bool, cspScriptHashes: array<string, true>} $data */
         return new self(
             $data['moduleCount'],
             $data['proxyArguments'],
@@ -235,6 +267,9 @@ final class ProjectIndex
             $data['layoutPlacements'],
             $data['uncacheableHandles'],
             $data['uniqueKeys'],
+            $data['checkoutTemplates'],
+            $data['checkoutCspReportOnly'],
+            $data['cspScriptHashes'],
         );
     }
 }

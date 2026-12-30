@@ -76,3 +76,4 @@ rules:
     - Silin\MagentoPerfCheck\PhpStan\Rule\MonologAddMethodRule
     - Silin\MagentoPerfCheck\PhpStan\Rule\MonologRecordParameterRule
     - Silin\MagentoPerfCheck\PhpStan\Rule\RemovedLibraryClassRule
+    - Silin\MagentoPerfCheck\PhpStan\Rule\CheckoutInlineScriptRule

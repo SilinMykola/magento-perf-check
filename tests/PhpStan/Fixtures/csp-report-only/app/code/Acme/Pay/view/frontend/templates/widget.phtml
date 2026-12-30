@@ -1,0 +1,14 @@
+<?php /** @var \Magento\Framework\View\Element\Template $block */ ?>
+<div id="acme-pay"></div>
+<script>
+    window.acmePay = {key: '<?= $block->escapeJs($block->getData('key')) ?>'};
+</script>
+<script type="text/javascript">require(['Acme_Pay/js/widget']);</script>
+<script type="text/x-magento-init">{"#acme-pay": {"Acme_Pay/js/widget": {}}}</script>
+<script src="https://pay.example.com/sdk.js" defer></script>
+<script type="application/ld+json">{"@type": "Thing"}</script>
+<script nonce="<?= $block->escapeHtmlAttr($block->getData('nonce')) ?>">window.acmeReady = true;</script>
+<script <?= /* @noEscape */ $block->getData('attributes') ?>>window.acmeAttributes = true;</script>
+<!-- <script>window.commented = true;</script> -->
+<template><script>window.inert = true;</script></template>
+<button onclick="acmePay.open()">Pay</button>

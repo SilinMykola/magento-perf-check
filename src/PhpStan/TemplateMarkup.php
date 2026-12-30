@@ -149,7 +149,7 @@ final class TemplateMarkup
     /**
      * Opening tags with this name outside <template> elements, whose content the browser does not render.
      *
-     * @return list<array{attributes: array<string, string>, line: int, offset: int}>
+     * @return list<array{attributes: array<string, string>, line: int, offset: int, end: int}> end: the offset after the tag
      */
     public function tags(string $name): array
     {
@@ -157,13 +157,13 @@ final class TemplateMarkup
         $tags = [];
         // "<img-zoom>" is another element.
         if (preg_match_all('/<' . preg_quote($name, '/') . '(?![\w-])((?:"[^"]*"|\'[^\']*\'|[^>"\'])*)>/i', $this->html, $matches, PREG_OFFSET_CAPTURE | PREG_SET_ORDER) > 0) {
-            foreach ($matches as [[, $at], [$attributes]]) {
+            foreach ($matches as [[$tag, $at], [$attributes]]) {
                 foreach ($inert as [$from, $to]) {
                     if ($at > $from && $at < $to) {
                         continue 2;
                     }
                 }
-                $tags[] = ['attributes' => self::attributes($attributes), 'line' => substr_count($this->html, "\n", 0, $at) + 1, 'offset' => $at];
+                $tags[] = ['attributes' => self::attributes($attributes), 'line' => substr_count($this->html, "\n", 0, $at) + 1, 'offset' => $at, 'end' => $at + strlen($tag)];
             }
         }
 
