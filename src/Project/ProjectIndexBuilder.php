@@ -462,7 +462,7 @@ final class ProjectIndexBuilder
                                     $pluginsByName[$name][$plugin->getAttribute('name')] = $class;
                                 }
                             }
-                            if ($plugin->getAttribute('disabled') === 'true') {
+                            if ($this->isDisabled($plugin)) {
                                 $disabledPlugins[$name][$plugin->getAttribute('name')] = true;
                             }
                         }

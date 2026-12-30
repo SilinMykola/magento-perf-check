@@ -82,6 +82,9 @@
         <index referenceId="ACME_TWINS_POST_AGAIN" indexType="btree">
             <column name="post_id"/>
         </index>
+        <index referenceId="ACME_TWINS_TAG_OFF" indexType="btree" disabled="1">
+            <column name="tag_id"/>
+        </index>
         <index referenceId="ACME_TWINS_TAG" indexType="btree">
             <column name="tag_id"/>
         </index>
@@ -89,5 +92,9 @@
             <column name="tag_id"/>
             <column name="post_id"/>
         </index>
+    </table>
+    <!-- Dropped: no primary key is missed. -->
+    <table name="acme_dropped" resource="default" disabled="1">
+        <column xsi:type="text" name="note"/>
     </table>
 </schema>

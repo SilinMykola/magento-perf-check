@@ -130,3 +130,15 @@ class ReadsOtherMetadata
         return new \Zend_Locale($fileMetadata->getVersion());
     }
 }
+
+namespace RemovedLibraryFixture\Aliased;
+
+use function class_exists as has;
+
+class ChecksThroughAnAlias
+{
+    public function run(): ?object
+    {
+        return has('Zend_Date') ? new \Zend_Date() : null;
+    }
+}

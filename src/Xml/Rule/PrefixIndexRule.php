@@ -37,12 +37,12 @@ final class PrefixIndexRule implements XmlRule
     {
         $findings = [];
         foreach (XPath::elements($document, '/schema/table') as $table) {
-            if (self::isDisabled($table)) {
+            if (XPath::isDisabled($table)) {
                 continue;
             }
             $keys = [];
             foreach ($table->childNodes as $node) {
-                if ($node instanceof DOMElement && !self::isDisabled($node) && self::isBtree($node)) {
+                if ($node instanceof DOMElement && !XPath::isDisabled($node) && self::isBtree($node)) {
                     $keys[] = [$node, self::columns($node)];
                 }
             }
@@ -84,11 +84,6 @@ final class PrefixIndexRule implements XmlRule
         }
 
         return false;
-    }
-
-    private static function isDisabled(DOMElement $element): bool
-    {
-        return in_array($element->getAttribute('disabled'), ['true', '1'], true);
     }
 
     private static function isBtree(DOMElement $key): bool

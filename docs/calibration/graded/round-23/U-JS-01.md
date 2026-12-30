@@ -9,7 +9,7 @@ Every finding in the snapshot of 2023-03-14. Verdicts: TP, TP-low, FP, unclear. 
 | 3 | `app/code/ClassyLlama/AvaTax/view/frontend/web/js/model/multishipping-save-address.js:19` | TP | checkout with several addresses: the save throws and the loader stays |
 | 4 | `app/code/Magefan/Blog/view/frontend/web/js/lazyload.js:52` | TP | storefront blog list: the next page is requested and never shown |
 | 5 | `app/code/Mageplaza/Blog/view/adminhtml/web/category/form.js:62` | TP-low | admin only: refresh of the category path; the same finding as in round 18 |
-| 6 | `app/code/MagestyApps/FixRules/view/frontend/web/js/action/select-payment-method-mixin.js:42` | TP | checkout: totals are not reloaded after a payment method is chosen, and the loader stays |
+| 6 | `app/code/MagestyApps/FixRules/view/frontend/web/js/action/select-payment-method-mixin.js:42` | TP | checkout: totals are not reloaded after a payment method is chosen, and the loader stays; the same finding as in round 22 |
 | 7 | `app/code/Swarming/SubscribePro/view/frontend/web/js/action/payment/load-list.js:19` | TP | customer account and checkout: the lists of subscriptions and saved cards |
 | 8 | `app/code/Swarming/SubscribePro/view/frontend/web/js/action/subscription/load-list.js:19` | TP | customer account and checkout: the lists of subscriptions and saved cards |
 | 9 | `app/code/UOL/PagSeguro/view/adminhtml/web/js/public.js:37` | TP-low | admin only: a button of the reconciliation pages does nothing after the request |

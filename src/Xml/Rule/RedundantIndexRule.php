@@ -36,20 +36,20 @@ final class RedundantIndexRule implements XmlRule
     {
         $findings = [];
         foreach (XPath::elements($document, '/schema/table') as $table) {
-            if ($table->getAttribute('disabled') === 'true') {
+            if (XPath::isDisabled($table)) {
                 continue;
             }
             // Column list => what already covers it. Keys come first, so an index is always the later one.
             $covered = [];
             foreach ($table->childNodes as $key) {
-                if ($key instanceof DOMElement && $key->localName === 'constraint' && $key->getAttribute('disabled') !== 'true'
+                if ($key instanceof DOMElement && $key->localName === 'constraint' && !XPath::isDisabled($key)
                     && in_array($key->getAttributeNS(self::XSI, 'type'), ['primary', 'unique'], true)
                 ) {
                     $covered[$this->columns($key)] = $key->getAttribute('referenceId');
                 }
             }
             foreach ($table->childNodes as $index) {
-                if (!$index instanceof DOMElement || $index->localName !== 'index' || $index->getAttribute('disabled') === 'true'
+                if (!$index instanceof DOMElement || $index->localName !== 'index' || XPath::isDisabled($index)
                     || !in_array($index->getAttribute('indexType'), ['', 'btree'], true)
                 ) {
                     continue;

@@ -6,6 +6,7 @@ namespace Silin\MagentoPerfCheck\PhpStan;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\NodeVisitorAbstract;
 
@@ -27,20 +28,31 @@ final class VersionAwareVisitor extends NodeVisitorAbstract
     /** @var list<bool> one entry per enclosing class, innermost last */
     private array $classes = [];
 
+    /** @var array<string, string> "use function class_exists as has": alias => function, in lower case */
+    private array $functionAliases = [];
+
     /**
      * @param Node[] $nodes
      */
     public function beforeTraverse(array $nodes): ?array
     {
         $this->classes = [];
+        $this->functionAliases = [];
 
         return null;
     }
 
     public function enterNode(Node $node): ?Node
     {
+        if ($node instanceof Stmt\Use_ || $node instanceof Stmt\GroupUse) {
+            foreach ($node->uses as $use) {
+                if (Stmt\Use_::TYPE_FUNCTION === ($node->type === Stmt\Use_::TYPE_UNKNOWN ? $use->type : $node->type)) {
+                    $this->functionAliases[$use->getAlias()->toLowerString()] = strtolower($use->name->getLast());
+                }
+            }
+        }
         if ($node instanceof ClassLike) {
-            $this->classes[] = OwnCode::has($node, self::checksVersion(...))
+            $this->classes[] = OwnCode::has($node, $this->checksVersion(...))
                 || (OwnCode::has($node, self::namesProductMetadata(...)) && OwnCode::has($node, self::callsGetVersion(...)));
         }
         if (end($this->classes) === true) {
@@ -59,10 +71,12 @@ final class VersionAwareVisitor extends NodeVisitorAbstract
         return null;
     }
 
-    private static function checksVersion(Node $node): bool
+    private function checksVersion(Node $node): bool
     {
         if ($node instanceof Expr\FuncCall) {
-            return $node->name instanceof Node\Name && in_array(strtolower($node->name->getLast()), self::CHECKS, true);
+            $name = $node->name instanceof Node\Name ? strtolower($node->name->getLast()) : '';
+
+            return in_array($this->functionAliases[$name] ?? $name, self::CHECKS, true);
         }
 
         if ((!$node instanceof Expr\MethodCall && !$node instanceof Expr\StaticCall) || !$node->name instanceof Node\Identifier) {

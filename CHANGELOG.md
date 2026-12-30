@@ -18,6 +18,10 @@ A rule added to or removed from the default set, or a changed default severity, 
 
 - **U-JS-01 and U-LOG-01 join the default set at `error`.** Previously they were experimental and off by default; now `success()`, `error()` or `complete()` on a jqXHR is reported on a project on Magento 2.4.6 or later, and `addError()` and the other Monolog 1 methods on 2.4.4 or later, or with such a `--target-version`, which can change a CI result. The old way still works: set `enabled: false` for them under `rules` in [`magento-perf-check.neon`](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/configuration.md). [Calibration round 23](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/calibration/round-23.md), with the earlier rounds, graded 26 and 60 findings, all correct. (no issue)
 
+### Fixed
+
+- **`disabled="1"` counts as disabled in `db_schema.xml` and `di.xml`.** Previously, only `disabled="true"` did, so X-DB-01 reported a dropped table without a primary key, X-DB-02 compared indexes with a dropped one, and a plugin switched off that way still counted for the plugin rules; Magento reads both values as true ([SchemaBuilder.php#L173-L182](https://github.com/magento/magento2/blob/a385d02f60ee6dfa052f12cdc7d82e956581fba5/lib/internal/Magento/Framework/Setup/Declaration/Schema/Declaration/SchemaBuilder.php#L173-L182)). On the Magento core and the modules of the calibration corpus nothing changes. (no issue)
+
 ## [0.13.0] - 2026-12-13
 
 ### Changed

@@ -16,7 +16,7 @@ Only code that fails without the class counts: `new`, a static call or property,
 
 Not reported:
 - a `catch`, an `instanceof`, `::class`, a type declaration or a doc comment: they do not load the class;
-- a class that looks at the version it runs on: it calls `class_exists()`, `interface_exists()`, `method_exists()` or `version_compare()`, or a method that by its name asks for the version of Magento, such as `versionCompare()`, `getMagentoVersion()` or `getVersion()` in a class that uses `ProductMetadataInterface`. Modules for several Magento versions keep the code of the old ones that way, often behind a check in another method, so the whole class is left out, also when the check is about something else;
+- a class that looks at the version it runs on: it calls `class_exists()`, `interface_exists()`, `method_exists()` or `version_compare()`, or a method that by its name asks for the version of Magento, such as `versionCompare()` or `getMagentoVersion()`, or it calls `getVersion()` and uses `ProductMetadataInterface`. Modules for several Magento versions keep the code of the old ones that way, often behind a check in another method, so the whole class is left out, also when the check is about something else;
 - a package that the project keeps: its `composer.json` requires it, or an installed package does that Magento did not bring. What Magento requires changes with the upgrade, so it keeps nothing: `colinmollenhour/php-redis-session-abstract` of Magento 2.1.7 requires Zend Framework 1. A `require` in a module under `app/code` installs nothing, so it does not count.
 
 ## Why it breaks
