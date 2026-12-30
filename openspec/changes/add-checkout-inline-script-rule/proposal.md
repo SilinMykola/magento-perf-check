@@ -12,9 +12,10 @@ Magento 2.4.7 enforces the Content Security Policy on the storefront checkout pa
 
 ## What Changes
 
-- New upgrade rule U-CSP-01 for Magento 2.4.7, `error`, experimental: an inline script without a nonce in a template that layouts place on the checkout page.
-- The project index records which template files are on the checkout page, whether a module's `config.xml` keeps that page in report-only mode, and the script hashes of `csp_whitelist.xml`.
-- Calibration round 25: 60 findings graded, all correct, impact share 43 %, so the rule stays experimental.
+- New upgrade rule U-CSP-01 for Magento 2.4.7, `error`, experimental: an inline script without a nonce in a template that `checkout_index_index` places.
+- New upgrade rule U-CSP-02 for Magento 2.4.7, `warning`, experimental: the same in a template that `default.xml` puts on every page, in a container the checkout page keeps.
+- The project index records which template files are on the checkout page and by which of the two layouts, whether a module's `config.xml` keeps that page in report-only mode, and the script hashes of `csp_whitelist.xml`.
+- Calibration round 25: U-CSP-01 has 10 graded findings, all `TP`; U-CSP-02 has 63, all correct, with an impact share of 29 %. Both stay experimental: U-CSP-02 by the entry bar, U-CSP-01 until the owner decides on a sample that only just meets it.
 
 The default set does not change, so no CI result changes.
 

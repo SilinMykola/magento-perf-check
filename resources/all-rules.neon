@@ -64,3 +64,5 @@ magentoPerf:
             enabled: true
         U-CSP-01:
             enabled: true
+        U-CSP-02:
+            enabled: true

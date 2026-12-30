@@ -1,6 +1,6 @@
 # Rules
 
-44 rules in the default set and 30 experimental ones, after [calibration](calibration.md) on Magento 2.4.9 core and the 25 most-downloaded Packagist modules. Each ID links to its page with examples, how to suppress it, known false positives and the sources it rests on.
+44 rules in the default set and 31 experimental ones, after [calibration](calibration.md) on Magento 2.4.9 core and the 25 most-downloaded Packagist modules. Each ID links to its page with examples, how to suppress it, known false positives and the sources it rests on.
 
 **Sources:** A is official Adobe or Hyvä documentation; B is Magento core code pinned to a commit, or a magento/magento2 issue with a confirmed reproduction or measurements. Every rule in the default set has at least one A or B source. See [What our rules are based on](../README.md#what-our-rules-are-based-on).
 
@@ -91,6 +91,7 @@ These are not in the default set: calibration measured them below their precisio
 | [X-DB-03](rules/X-DB-03.md) | db_schema.xml index that is the start of a longer key | info | A, C |
 | [U-LIB-02](rules/U-LIB-02.md) | Laminas class of a package that Magento does not install from 2.4.8 | error | B |
 | [U-CSP-01](rules/U-CSP-01.md) | Inline script without a nonce in a template of the checkout page (Magento 2.4.7, enforced CSP) | error | A, B |
+| [U-CSP-02](rules/U-CSP-02.md) | Inline script without a nonce in a template that default.xml also puts on the checkout page (Magento 2.4.7, enforced CSP) | warning | A, B |
 
 ## Planned
 

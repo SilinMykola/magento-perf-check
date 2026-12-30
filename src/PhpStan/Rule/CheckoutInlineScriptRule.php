@@ -25,8 +25,8 @@ final class CheckoutInlineScriptRule implements Rule
 {
     public const ID = 'U-CSP-01';
     public const IDENTIFIER = 'magentoPerf.checkoutInlineScript';
-    public const SITE_WIDE_ID = 'U-CSP-02';
-    public const SITE_WIDE_IDENTIFIER = 'magentoPerf.siteWideInlineScriptOnCheckout';
+    public const ID_SITE_WIDE = 'U-CSP-02';
+    public const IDENTIFIER_SITE_WIDE = 'magentoPerf.siteWideInlineScriptOnCheckout';
 
     public function __construct(private readonly ProjectIndexProvider $projectIndex)
     {
@@ -51,8 +51,8 @@ final class CheckoutInlineScriptRule implements Rule
                     : '[%s] Inline <script> in a template of the checkout page. From Magento 2.4.7 the Content Security Policy of that page '
                         . 'is enforced without \'unsafe-inline\', so the browser does not run this script. Render it with '
                         . '$secureRenderer->renderTag(), which adds the nonce.',
-                $siteWide ? self::SITE_WIDE_ID : self::ID,
-            ))->identifier($siteWide ? self::SITE_WIDE_IDENTIFIER : self::IDENTIFIER)->line($line)->build();
+                $siteWide ? self::ID_SITE_WIDE : self::ID,
+            ))->identifier($siteWide ? self::IDENTIFIER_SITE_WIDE : self::IDENTIFIER)->line($line)->build();
         }
 
         return $errors;

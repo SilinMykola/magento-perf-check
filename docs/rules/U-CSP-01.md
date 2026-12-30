@@ -3,17 +3,16 @@
 | | |
 |---|---|
 | Severity | `error` (`magentoPerf.checkoutInlineScript`) |
-| Status | experimental, off by default: [calibration round 25](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/calibration/round-25.md) graded 60 findings, all correct, but 34 are scripts that the checkout page does not need |
+| Status | experimental, off by default: [calibration round 25](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/calibration/round-25.md) graded 10 findings, all correct and all in payment, address, tax or tracking of the checkout step, which is the least the entry bar asks for; the private stores have none in their own code |
 | Analyzer | PHPStan |
 | Upgrade rule | for Magento 2.4.7: runs when the installed version or `--target-version` is 2.4.7 or newer ([configuration](../configuration.md#upgrade-rules)) |
 | Protects | compatibility ([ADR 8](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/adr/0008-scope-beyond-performance.md)) |
 
 ## What it catches
 
-A `<script>` with JavaScript in its body, written as plain HTML in a template that layouts place on the storefront checkout page:
+A `<script>` with JavaScript in its body, written as plain HTML in a template that `checkout_index_index`, or a handle it includes, places on the storefront checkout page. A module puts a template there because the checkout needs it: a payment form, an address lookup, the data for a tag manager.
 
-- a template of `checkout_index_index`, or of a handle it includes;
-- a template that `default`, or a handle it includes, puts into a container that the checkout page keeps: `after.body.start`, `head.additional`, `content`, `before.body.end` and the other containers of Magento's `empty` and `checkout` page layouts. This is where tag managers, trackers and chat widgets usually are.
+A template that `default.xml` puts on every page, the checkout page included, is [U-CSP-02](U-CSP-02.md).
 
 The module's template and every theme's copy of it are checked. A template named without a module, as `template="widget.phtml"`, belongs to the module of the block class.
 
@@ -25,7 +24,7 @@ Not reported:
 - a script with `registerInlineScript()` right after it, as Hyvä templates do with `$hyvaCsp`, with nothing but PHP in between;
 - a script without PHP in its body whose sha256 hash a `csp_whitelist.xml` allows;
 - `onclick` and other event handler attributes: Magento_Checkout keeps `event_handlers` on for this page;
-- a template in the header or footer containers, which the checkout page does not have, and a block that the checkout handles remove or hide;
+- a block that the checkout handles remove or hide;
 - a project in which a module's `config.xml` sets `csp/mode/storefront_checkout_index_index/report_only` to `1`.
 
 ## Why it breaks
@@ -72,9 +71,8 @@ A project that keeps the checkout page in report-only mode on purpose needs noth
 
 ## Known false positives
 
-None in 60 graded findings. Not covered, so possible:
+None in 10 graded findings. Not covered, so possible:
 - a script that never renders on the checkout page because of an `ifconfig` that is off, or a condition in the template or its block;
-- a block that another layout moves out of a container the checkout page keeps;
 - a module that adds its hashes to the policy from PHP.
 
 The rule does not see every blocked script either: a script that a block prints from PHP, that an Admin setting or a CMS block holds, or that a `.html` Knockout template or a JavaScript file inserts is outside it. Hyvä Checkout has its own route and policy (`storefront_hyva_checkout_index_index`) and is not followed.

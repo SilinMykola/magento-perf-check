@@ -120,6 +120,7 @@ final class UpgradeGateTest extends TestCase
         // No earlier patch release has these changes.
         $expected = [
             'U-CSP-01' => [false, false, true, true, true],
+            'U-CSP-02' => [false, false, true, true, true],
             'U-LIB-01' => [false, true, true, true, true],
             'U-LIB-02' => [false, false, false, true, true],
             'U-LOG-02' => [false, false, false, true, true],
