@@ -6,6 +6,8 @@ A rule added to or removed from the default set, or a changed default severity, 
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-30
+
 ### Added
 
 - **Compare two reports.** `--compare=before.json,after.json` reads two reports saved with `--format=json` and shows, without running an analysis, how many findings each rule family and severity had before and after, and which findings were resolved or are new, matched like the baseline. It notes when the reports cover different projects or paths, one is incomplete, or a baseline hid findings from one. (no issue)
@@ -271,7 +273,8 @@ First release.
   - `info`: P-DI-06, P-FPC-01, P-LOOP-03, T-01.
 - **Experimental rules, off by default.** P-COL-02, P-DI-02, P-FPC-02, P-PLG-01, X-LAY-01. (no issue)
 
-[Unreleased]: https://github.com/SilinMykola/magento-perf-check/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/SilinMykola/magento-perf-check/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/SilinMykola/magento-perf-check/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/SilinMykola/magento-perf-check/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/SilinMykola/magento-perf-check/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/SilinMykola/magento-perf-check/compare/v0.10.0...v0.11.0
