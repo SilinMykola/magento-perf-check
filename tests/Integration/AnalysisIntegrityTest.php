@@ -1271,13 +1271,13 @@ final class AnalysisIntegrityTest extends TestCase
             'vendor/magento/magento2-base/composer.json' => '{"name": "magento/magento2-base", "version": "2.4.9"}',
             'app/code/Acme/Demo/etc/module.xml' => self::MODULE_XML,
             'app/code/Acme/Demo/Model/Sync.php' => "<?php\nnamespace Acme\\Demo\\Model;\nclass Sync\n{\n"
-                . "    public function run(): string\n    {\n        return \\Zend_Json::encode([]);\n    }\n}\n",
-            'on.neon' => "magentoPerf:\n    rules:\n        U-LIB-01:\n            enabled: true\n",
+                . "    public function run(): string\n    {\n        return \\Laminas\\Mime\\Mime::ENCODING_BASE64;\n    }\n}\n",
+            'on.neon' => "magentoPerf:\n    rules:\n        U-LIB-02:\n            enabled: true\n",
         ]);
 
-        // U-LIB-01 is experimental: the installed 2.4.9 has its change, and it still runs only when enabled.
+        // U-LIB-02 is experimental: the installed 2.4.9 has its change, and it still runs only when enabled.
         self::assertSame([], $this->ruleIds($project));
-        self::assertSame(['U-LIB-01'], $this->ruleIds($project, ['--config=' . $project . '/on.neon']));
+        self::assertSame(['U-LIB-02'], $this->ruleIds($project, ['--config=' . $project . '/on.neon']));
 
         // On 2.4.3 the rule does not run: the skip is named only when the configuration enables it.
         $this->write($project . '/vendor/magento/magento2-base/composer.json', '{"name": "magento/magento2-base", "version": "2.4.3"}');

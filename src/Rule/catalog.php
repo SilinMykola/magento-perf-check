@@ -351,7 +351,7 @@ return [
         $a($extensionPerformance, 'Indexes "are regenerated during every table INSERT or UPDATE. That can hit performance; only add indexes when necessary."'),
         new Source(SourceLevel::C, 'https://dev.mysql.com/doc/refman/8.4/en/multiple-column-indexes.html', 'MySQL can use any leftmost prefix of a multiple-column index to look up rows.'),
     ]),
-    new RuleDefinition('U-LIB-01', 'Zend Framework 1 class that Magento does not install from 2.4.6', Severity::Error, RuleStatus::Experimental, [
+    new RuleDefinition('U-LIB-01', 'Zend Framework 1 class that Magento does not install from 2.4.6', Severity::Error, RuleStatus::Default, [
         $a('https://developer.adobe.com/commerce/php/development/backward-incompatible-changes/', '2.4.6: Zend_Filter, Zend_HTTP, Zend_Json and Zend_Validate replaced with laminas-filter, laminas-http, laminas-json and laminas-validator.'),
         new Source(SourceLevel::B, 'https://github.com/magento/magento2/blob/1df4565907d40f14ee1c753cc2de2ce567bfa8d7/composer.json#L69', 'Magento 2.4.5 requires magento/zendframework1; so do 2.4.4-p13 and 2.4.5-p14.'),
         new Source(SourceLevel::B, 'https://github.com/magento/magento2/blob/d846142a3ab8b49597dfb8bd7508d875efdab19a/composer.json#L75-L77', '2.4.6 requires only magento/zend-cache, zend-db and zend-pdf instead.'),

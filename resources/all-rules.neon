@@ -60,7 +60,5 @@ magentoPerf:
             enabled: true
         X-DB-03:
             enabled: true
-        U-LIB-01:
-            enabled: true
         U-LIB-02:
             enabled: true

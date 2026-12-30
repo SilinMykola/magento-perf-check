@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Severity | `error` (`magentoPerf.removedZendClass`) |
-| Status | experimental, off by default: [calibration round 23](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/calibration/round-23.md) graded 30 of 98 findings, all correct, but 16 break only an admin page or a set-up step (impact share 47 %). Enable it with `enabled: true` in `magento-perf-check.neon` |
+| Status | default set ([calibration round 24](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/calibration/round-24.md)) |
 | Analyzer | PHPStan |
 | Upgrade rule | for Magento 2.4.6: runs when the installed version or `--target-version` is 2.4.6 or newer ([configuration](../configuration.md#upgrade-rules)) |
 | Protects | compatibility ([ADR 8](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/adr/0008-scope-beyond-performance.md)) |
@@ -17,7 +17,7 @@ Only code that fails without the class counts: `new`, a static call or property,
 Not reported:
 - a `catch`, an `instanceof`, `::class`, a type declaration or a doc comment: they do not load the class;
 - a class that looks at the version it runs on: it calls `class_exists()`, `interface_exists()`, `method_exists()` or `version_compare()`, or a method with "version" in its name. Modules for several Magento versions keep the code of the old ones that way;
-- a package that the project keeps: its `composer.json` requires it, or an installed package does that is not from `magento/*`, `mage-os/*` or `laminas/*`. A `require` in a module under `app/code` installs nothing, so it does not count.
+- a package that the project keeps: its `composer.json` requires it, or an installed package does that Magento did not bring. What Magento requires changes with the upgrade, so it keeps nothing: `colinmollenhour/php-redis-session-abstract` of Magento 2.1.7 requires Zend Framework 1. A `require` in a module under `app/code` installs nothing, so it does not count.
 
 ## Why it breaks
 

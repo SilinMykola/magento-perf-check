@@ -54,6 +54,13 @@ final class RemovedLibraryClassRuleTest extends RuleTestCase
         $this->analyse([self::FIXTURE], self::onlyZend());
     }
 
+    public function testProjectWithTheDefaultNameKeepsWhatItRequires(): void
+    {
+        $this->project('{"name": "magento/project-community-edition", "require": {"laminas/laminas-mime": "^2.12"}}', '{"packages": []}');
+
+        $this->analyse([self::FIXTURE], self::onlyZend());
+    }
+
     public function testPackageThatAnotherPackageRequiresStays(): void
     {
         $this->project('{"name": "acme/shop"}', '{"packages": [{"name": "acme/mailer", "require": {"laminas/laminas-mime": "^2.12"}}]}');
@@ -69,6 +76,27 @@ final class RemovedLibraryClassRuleTest extends RuleTestCase
         );
 
         $this->testFixture();
+    }
+
+    public function testRequirementOfAPackageThatMagentoBringsDoesNotKeepIt(): void
+    {
+        $this->project(
+            '{"name": "acme/shop", "require": {"magento/product-community-edition": "2.1.7"}}',
+            '[{"name": "magento/product-community-edition", "require": {"acme/session": "*"}}, {"name": "acme/session", "require": {"acme/lib": "*"}},'
+                . ' {"name": "acme/lib", "require": {"laminas/laminas-mime": "*"}}]',
+        );
+
+        $this->testFixture();
+    }
+
+    public function testPackageOfMagentoThatTheProjectRequiresItselfKeepsIt(): void
+    {
+        $this->project(
+            '{"name": "acme/shop", "require": {"magento/product-community-edition": "2.1.7", "acme/session": "*"}}',
+            '[{"name": "magento/product-community-edition", "require": {"acme/session": "*"}}, {"name": "acme/session", "require": {"laminas/laminas-mime": "*"}}]',
+        );
+
+        $this->analyse([self::FIXTURE], self::onlyZend());
     }
 
     private function project(string $composer, string $installed): void

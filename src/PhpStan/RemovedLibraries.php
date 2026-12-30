@@ -58,7 +58,8 @@ final class RemovedLibraries
 
     /**
      * Whether the project keeps $package after the upgrade: its composer.json requires it, or an installed package does
-     * that is neither Magento's nor one of the removed libraries themselves.
+     * that is neither Magento's nor there because Magento requires it. What Magento brings changes with the upgrade:
+     * colinmollenhour/php-redis-session-abstract of 2.1.7 requires Zend Framework 1, that of 2.4.6 does not.
      */
     public function keptByProject(string $package): bool
     {
@@ -72,22 +73,62 @@ final class RemovedLibraries
      */
     private function readRequirements(): array
     {
-        $required = [];
         $root = self::json($this->projectRoot . '/composer.json');
-        // A checkout of magento/magento2 is the core itself: what it requires is what a release drops.
-        if (!str_starts_with(self::name($root), 'magento/')) {
-            $required = self::requires($root);
-        }
-        $installed = self::json($this->projectRoot . '/vendor/composer/installed.json');
-        $packages = $installed['packages'] ?? $installed;
-        foreach (is_array($packages) ? $packages : [] as $package) {
-            if (!is_array($package) || preg_match('#^(?:magento|mage-os|laminas)/#', self::name($package)) === 1) {
-                continue;
+        // A checkout of magento/magento2 is the core itself: what it requires is what a release drops. A project keeps
+        // its own requirements, also under the name that composer create-project gives it, magento/project-*-edition.
+        $byProject = str_starts_with(self::name($root), 'magento/magento2') ? [] : self::requires($root);
+        $required = $byProject;
+        $packages = $this->installedPackages();
+        $fromMagento = self::broughtByMagento($packages);
+        foreach ($packages as $name => $requires) {
+            if (!isset($fromMagento[$name]) || (isset($byProject[$name]) && !self::isMagentos($name))) {
+                $required += $requires;
             }
-            $required += self::requires($package);
         }
 
         return $required;
+    }
+
+    /**
+     * @return array<string, array<string, true>> package => the packages it requires
+     */
+    private function installedPackages(): array
+    {
+        $installed = self::json($this->projectRoot . '/vendor/composer/installed.json');
+        $list = $installed['packages'] ?? $installed;
+        $packages = [];
+        foreach (is_array($list) ? $list : [] as $package) {
+            if (is_array($package) && self::name($package) !== '') {
+                $packages[self::name($package)] = self::requires($package);
+            }
+        }
+
+        return $packages;
+    }
+
+    /**
+     * Magento's own packages and everything they require, directly or not.
+     *
+     * @param array<string, array<string, true>> $packages
+     * @return array<string, true>
+     */
+    private static function broughtByMagento(array $packages): array
+    {
+        $found = [];
+        $queue = array_values(array_filter(array_keys($packages), self::isMagentos(...)));
+        while (($name = array_pop($queue)) !== null) {
+            if (!isset($found[$name])) {
+                $found[$name] = true;
+                array_push($queue, ...array_keys($packages[$name] ?? []));
+            }
+        }
+
+        return $found;
+    }
+
+    private static function isMagentos(string $name): bool
+    {
+        return preg_match('#^(?:magento|mage-os|laminas)/#', $name) === 1;
     }
 
     /**
