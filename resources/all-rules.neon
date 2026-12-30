@@ -62,3 +62,5 @@ magentoPerf:
             enabled: true
         U-LIB-02:
             enabled: true
+        U-CSP-01:
+            enabled: true

@@ -11,6 +11,7 @@ use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
 use Silin\MagentoPerfCheck\PhpStan\ProjectIndexProvider;
 use Silin\MagentoPerfCheck\PhpStan\TemplateMarkup;
+use Silin\MagentoPerfCheck\Project\ProjectIndex;
 
 /**
  * U-CSP-01: an inline <script> without a nonce in a template that layouts place on the storefront checkout page.
@@ -35,30 +36,8 @@ final class CheckoutInlineScriptRule implements Rule
 
     public function processNode(Node $node, Scope $scope): array
     {
-        $file = $scope->getFile();
-        if (!TemplateMarkup::isStorefrontTemplate($file)) {
-            return [];
-        }
-        $index = $this->projectIndex->get();
-        if ($index->isCheckoutCspReportOnly() || !$index->isCheckoutTemplate($file)) {
-            return [];
-        }
-        $source = (string) @file_get_contents($file);
         $errors = [];
-        foreach (TemplateMarkup::fromFile($file)?->tags('script') ?? [] as ['attributes' => $attributes, 'line' => $line, 'end' => $end]) {
-            $type = $attributes['type'] ?? null;
-            if (isset($attributes['src'])
-                || TemplateMarkup::hasAttribute($attributes, 'src')
-                || TemplateMarkup::hasAttribute($attributes, 'nonce')
-                // A printed type may be text/x-magento-init, which the browser does not run; printed attributes may hold the nonce.
-                || ($type !== null && TemplateMarkup::isPrinted($type))
-                || !TemplateMarkup::isJavaScriptType($type)
-                || TemplateMarkup::printsAttributes($attributes)
-                || $this->isWhitelisted($source, $end, $index->isWhitelistedScript(...))
-                || self::isRegisteredWithHyva($source, $end)
-            ) {
-                continue;
-            }
+        foreach (self::blockedScriptLines($scope->getFile(), $this->projectIndex->get()) as $line) {
             $errors[] = RuleErrorBuilder::message(sprintf(
                 '[%s] Inline <script> in a template of the checkout page. From Magento 2.4.7 the Content Security Policy of that page '
                 . 'is enforced without \'unsafe-inline\', so the browser does not run this script. Render it with $secureRenderer->renderTag(), '
@@ -71,18 +50,47 @@ final class CheckoutInlineScriptRule implements Rule
     }
 
     /**
-     * Whether the template calls registerInlineScript() after the script and before the next one, as Hyvä templates
-     * do with $hyvaCsp: the call adds the hash of the script to the policy, or a nonce when the page is not cached.
+     * The lines of the inline scripts in the template that the checkout page of the project does not run.
+     *
+     * @return list<int>
+     */
+    public static function blockedScriptLines(string $file, ProjectIndex $index): array
+    {
+        if (!TemplateMarkup::isStorefrontTemplate($file) || $index->isCheckoutCspReportOnly() || !$index->isCheckoutTemplate($file)) {
+            return [];
+        }
+        $source = (string) @file_get_contents($file);
+        $lines = [];
+        foreach (TemplateMarkup::fromFile($file)?->tags('script') ?? [] as ['attributes' => $attributes, 'line' => $line, 'end' => $end]) {
+            $type = $attributes['type'] ?? null;
+            if (TemplateMarkup::hasAttribute($attributes, 'src')
+                || TemplateMarkup::hasAttribute($attributes, 'nonce')
+                // A printed type may be text/x-magento-init, which the browser does not run; printed attributes may hold the nonce.
+                || ($type !== null && TemplateMarkup::isPrinted($type))
+                || !TemplateMarkup::isJavaScriptType($type)
+                || TemplateMarkup::printsAttributes($attributes)
+                || self::isWhitelisted($source, $end, $index->isWhitelistedScript(...))
+                || self::isRegisteredWithHyva($source, $end)
+            ) {
+                continue;
+            }
+            $lines[] = $line;
+        }
+
+        return $lines;
+    }
+
+    /**
+     * Whether the template calls registerInlineScript() right after the script, as Hyvä templates do with $hyvaCsp:
+     * the call adds a nonce, or on a cached page the hash of the script. Only PHP may stand between the two.
      */
     private static function isRegisteredWithHyva(string $source, int $start): bool
     {
         $close = stripos($source, '</script', $start);
-        if ($close === false) {
-            return false;
-        }
-        $next = stripos($source, '<script', $close + 8);
+        $after = $close === false ? false : strpos($source, '>', $close);
+        $call = $after === false ? false : strpos($source, 'registerInlineScript(', $after);
 
-        return str_contains($next === false ? substr($source, $close) : substr($source, $close, $next - $close), 'registerInlineScript(');
+        return $after !== false && $call !== false && preg_match('/<(?!\?)/', substr($source, $after + 1, $call - $after - 1)) !== 1;
     }
 
     /**
@@ -90,7 +98,7 @@ final class CheckoutInlineScriptRule implements Rule
      *
      * @param callable(string): bool $allowed
      */
-    private function isWhitelisted(string $source, int $start, callable $allowed): bool
+    private static function isWhitelisted(string $source, int $start, callable $allowed): bool
     {
         $end = stripos($source, '</script', $start);
         if ($end === false) {

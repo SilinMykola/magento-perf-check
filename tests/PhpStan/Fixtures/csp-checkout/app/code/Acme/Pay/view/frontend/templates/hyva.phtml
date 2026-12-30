@@ -13,3 +13,8 @@
     window.acmeHyvaSecond = true;
 </script>
 <?php $hyvaCsp->registerInlineScript(); ?>
+<script>
+    window.acmeHyvaHtmlBetween = true;
+</script>
+<p>Only PHP may stand between a script and its registration.</p>
+<?php $hyvaCsp->registerInlineScript() ?>

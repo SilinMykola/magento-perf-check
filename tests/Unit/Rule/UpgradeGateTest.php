@@ -116,8 +116,10 @@ final class UpgradeGateTest extends TestCase
     {
         $registry = new RuleRegistry();
         $versions = ['2.4.5-p14', '2.4.6', '2.4.7-p10', '2.4.8', '2.4.9'];
-        // Zend Framework 1 left with 2.4.6; laminas-mail and Monolog 2 with 2.4.8. No earlier patch release has these changes.
+        // Zend Framework 1 left with 2.4.6; laminas-mail and Monolog 2 with 2.4.8; the checkout page enforces its CSP from 2.4.7.
+        // No earlier patch release has these changes.
         $expected = [
+            'U-CSP-01' => [false, false, true, true, true],
             'U-LIB-01' => [false, true, true, true, true],
             'U-LIB-02' => [false, false, false, true, true],
             'U-LOG-02' => [false, false, false, true, true],

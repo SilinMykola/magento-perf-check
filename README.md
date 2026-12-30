@@ -55,7 +55,7 @@ It analyzes `app/code` and `app/design` with type-aware [PHPStan](https://phpsta
 
 ## What it finds
 
-73 rules: 44 on by default, 29 experimental. A few of them:
+74 rules: 44 on by default, 30 experimental. A few of them:
 
 - **Queries in loops:** `load()`, `getById()`, `getList()`, a new collection or a database adapter `fetch*()` inside a loop (P-LOOP-01, P-LOOP-02, P-LOOP-09, P-LOOP-10, P-LOOP-13).
 - **Full Page Cache breakers:** `cacheable="false"` on the default, catalog and CMS handles (X-LAY-03), state changes in GET-only controllers (P-FPC-06), no-cache headers on cacheable pages (P-FPC-05), cache flushes and `reindexAll()` from request code (P-FPC-09, P-FPC-10), ESI blocks on entity pages (X-LAY-02).

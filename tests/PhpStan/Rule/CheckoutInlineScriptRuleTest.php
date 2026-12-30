@@ -81,6 +81,7 @@ final class CheckoutInlineScriptRuleTest extends RuleTestCase
 
     public function testScriptRegisteredWithHyvaCspIsLeftOut(): void
     {
-        $this->analyse([self::TEMPLATES . 'hyva.phtml'], [[self::MESSAGE, 8]]);
+        // The second script has no call before the next one; after the fourth, HTML stands before the call.
+        $this->analyse([self::TEMPLATES . 'hyva.phtml'], [[self::MESSAGE, 8], [self::MESSAGE, 16]]);
     }
 }

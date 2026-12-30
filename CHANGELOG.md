@@ -6,6 +6,10 @@ A rule added to or removed from the default set, or a changed default severity, 
 
 ## [Unreleased]
 
+### Added
+
+- **U-CSP-01, experimental and off by default.** An upgrade rule for Magento 2.4.7, which enforces the Content Security Policy on the storefront checkout page: an inline `<script>` without a nonce in a template that layouts place on that page is reported, because the browser no longer runs it. The rule follows `checkout_index_index`, the handles it includes, and what `default.xml` puts into the containers the checkout page keeps, where tag managers and trackers usually are. [Calibration round 25](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/calibration/round-25.md) graded 60 findings, all correct, 26 of them in payment, address, tax or tracking of the checkout step. Enable it with `U-CSP-01: { enabled: true }`; see the [rule page](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/rules/U-CSP-01.md).
+
 ## [0.14.0] - 2026-12-30
 
 ### Added
