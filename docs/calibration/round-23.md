@@ -28,7 +28,7 @@ An upgrade rule finds code that a Magento release breaks. The corpus holds modul
 | [U-LOG-02](../rules/U-LOG-02.md) | error | 17 | 17 | 16 | 1 | 0 | 0 | 100 % | 94 % | default set |
 | [U-JS-01](../rules/U-JS-01.md) | error | 22 | 22 | 11 | 11 | 0 | 0 | 100 % | 50 % | default set |
 | [U-LOG-01](../rules/U-LOG-01.md) | error | 221 | 30 | 27 | 3 | 0 | 0 | 100 % | 90 % | default set |
-| [U-LIB-01](../rules/U-LIB-01.md) | error | 98 | 30 | 14 | 16 | 0 | 0 | 100 % | 47 % | experimental |
+| [U-LIB-01](../rules/U-LIB-01.md) | error | 98 | 30 | 15 | 15 | 0 | 0 | 100 % | 50 % | experimental |
 | [U-LIB-02](../rules/U-LIB-02.md) | error | 21 | 21 | 3 | 18 | 0 | 0 | 100 % | 14 % | experimental |
 | [P-EXT-03](../rules/P-EXT-03.md) | warning | 32 | 32 | 15 | 17 | 0 | 0 | 100 % | 47 % | experimental |
 | [P-LOOP-14](../rules/P-LOOP-14.md) | info | 32 | 32 | 4 | 28 | 0 | 0 | 100 % | 12 % | experimental |
@@ -42,7 +42,7 @@ An upgrade rule finds code that a Magento release breaks. The corpus holds modul
 
 **U-LOG-01.** 9 modules, but 181 of the 221 findings and 24 of the sample are one payment module, which logs on its normal path. Together with [round 19](round-19.md), 60 findings are graded, all correct, 39 of them `TP`.
 
-**U-LIB-01.** 29 modules. Every finding needs a class that is not there; 16 of the 30 are admin-only, so the share is one verdict below the line.
+**U-LIB-01.** 29 modules. Every finding needs a class that is not there; 16 of the 30 were graded admin-only, one verdict below the line, which is what the decision was made on; the [re-check of round 24](round-24.md#re-check) moved one of them to `TP`.
 
 **U-LIB-02.** 5 modules, 12 of the findings in one. Most are attachments of e-mails sent from the admin.
 
