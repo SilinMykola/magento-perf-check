@@ -48,6 +48,7 @@ final class RemovedLibraryClassRuleTest extends RuleTestCase
             [self::zend('Zend_Filter_Interface'), 72],
             [self::zend('Zend_Date'), 82],
             [self::zend('Zend_Currency'), 103],
+            [self::zend('Zend_Locale'), 130],
         ]);
     }
 
@@ -124,6 +125,16 @@ final class RemovedLibraryClassRuleTest extends RuleTestCase
         $this->testFixture();
     }
 
+    public function testModuleThatRequiresTheFrameworkDoesNotKeepItsLibraries(): void
+    {
+        $this->project(
+            '{"name": "acme/shop", "require": {"acme/module": "*"}}',
+            '[{"name": "acme/module", "require": {"magento/framework": "*"}}, {"name": "magento/framework", "require": {"laminas/laminas-mime": "*"}}]',
+        );
+
+        $this->testFixture();
+    }
+
     private function project(string $composer, string $installed): void
     {
         $this->project = sys_get_temp_dir() . '/mpc-lib-' . bin2hex(random_bytes(4));
@@ -146,6 +157,7 @@ final class RemovedLibraryClassRuleTest extends RuleTestCase
             [self::zend('Zend_Filter_Interface'), 72],
             [self::zend('Zend_Date'), 82],
             [self::zend('Zend_Currency'), 103],
+            [self::zend('Zend_Locale'), 130],
         ];
     }
 

@@ -86,8 +86,10 @@ final class RemovedLibraries
             static fn (string $name): bool => !self::isMagentos($name) && (isset($byProject[$name]) || !isset($fromMagento[$name])),
         );
         $required = $byProject;
-        foreach (self::withDependencies($kept, array_diff_key($packages, array_flip($magentos))) as $name => $_) {
-            $required += $packages[$name] ?? [];
+        // A module requires magento/framework, but what that requires is Magento's.
+        $others = array_diff_key($packages, array_flip($magentos));
+        foreach (self::withDependencies($kept, $others) as $name => $_) {
+            $required += $others[$name] ?? [];
         }
 
         return $required;

@@ -110,3 +110,23 @@ class OuterClass
         };
     }
 }
+
+class ReadsItThroughAnotherName
+{
+    public function __construct(private \Magento\Framework\App\ProductMetadataInterface $app)
+    {
+    }
+
+    public function run(): ?object
+    {
+        return $this->app->getVersion() < '2.4.6' ? new \Zend_Date() : null;
+    }
+}
+
+class ReadsOtherMetadata
+{
+    public function run(object $fileMetadata): object
+    {
+        return new \Zend_Locale($fileMetadata->getVersion());
+    }
+}
