@@ -64,3 +64,49 @@ class ChecksTheVersion
         return $helper->versionCompare('2.4.8') ? null : new Part($data);
     }
 }
+
+interface Rule extends \Zend_Validate_Interface
+{
+}
+
+enum Encoding: string implements \Zend_Filter_Interface
+{
+    case Base64 = 'base64';
+}
+
+/** getVersion() of an API says nothing about the Magento it runs on. */
+class ReadsAnotherVersion
+{
+    public function run(object $api): object
+    {
+        return new \Zend_Date($api->getVersion());
+    }
+}
+
+class ReadsTheMagentoVersion
+{
+    public function __construct(private object $productMetadata)
+    {
+    }
+
+    public function run(): ?object
+    {
+        return $this->productMetadata->getVersion() < '2.4.6' ? new \Zend_Date() : null;
+    }
+}
+
+/** The check in the inner class does not guard the outer one. */
+class OuterClass
+{
+    public function run(): object
+    {
+        new \Zend_Currency();
+
+        return new class () {
+            public function run(): ?object
+            {
+                return class_exists('Zend_Locale') ? new \Zend_Locale() : null;
+            }
+        };
+    }
+}

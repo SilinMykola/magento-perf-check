@@ -15,7 +15,7 @@ A call of `insert()`, `insertForce()`, `update()` or `delete()` on `Magento\Fram
 
 ## Why it hurts performance
 
-Each call is one statement. The adapter writes many rows with one: `insertMultiple()`, `insertOnDuplicate()`, or `update()` and `delete()` with an `IN` condition.
+Each call is one statement. The adapter writes many rows with one: `insertMultiple()`, `insertOnDuplicate()`, `delete()` with an `IN` condition, or `update()` with one when every row gets the same values.
 
 ## Example
 

@@ -14,12 +14,12 @@ Not reported:
 - a class that calls `setTimeout()`, names `CURLOPT_TIMEOUT` or `CURLOPT_TIMEOUT_MS`, or passes `setOption()` or `setOptions()` a value that may hold one;
 - a client that comes from elsewhere and may be configured there: a parameter of the method, the result of another object's method, a property of a parent class, a subclass of the client;
 - a class that names `CURLOPT_FILE`: it downloads a file, which may take long;
-- classes in an `Adminhtml` namespace and console commands: the wait there keeps only the person who started them;
+- classes in an `Adminhtml` namespace and console commands: the rule looks for requests that visitors wait for, although an admin request holds a PHP process too;
 - other clients, such as Guzzle, Laminas or `curl_init()`.
 
 ## Why it hurts performance
 
-The client waits up to 300 seconds until `setTimeout()` changes it. When the remote service hangs, the PHP process that serves the request waits with it. During checkout or login, a few such requests can take every PHP process of the shop.
+The client waits up to 300 seconds until `setTimeout()` changes it. When the remote service hangs, the PHP process that serves the request waits with it. Requests during checkout or login that wait this way can use up the PHP processes that serve the shop.
 
 ## Example
 

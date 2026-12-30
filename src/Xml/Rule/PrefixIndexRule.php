@@ -37,18 +37,17 @@ final class PrefixIndexRule implements XmlRule
     {
         $findings = [];
         foreach (XPath::elements($document, '/schema/table') as $table) {
-            if ($table->getAttribute('disabled') === 'true') {
+            if (self::isDisabled($table)) {
                 continue;
             }
             $keys = [];
             foreach ($table->childNodes as $node) {
-                if ($node instanceof DOMElement && $node->getAttribute('disabled') !== 'true' && self::isBtree($node)) {
+                if ($node instanceof DOMElement && !self::isDisabled($node) && self::isBtree($node)) {
                     $keys[] = [$node, self::columns($node)];
                 }
             }
-            foreach ($keys as [$index, $columns]) {
-                // An index with a twin is X-DB-02's: it reports the second one.
-                if ($index->localName !== 'index' || $columns === [] || count(array_keys(array_column($keys, 1), $columns, true)) > 1) {
+            foreach ($keys as $i => [$index, $columns]) {
+                if ($index->localName !== 'index' || $columns === [] || self::hasTwinToKeep($keys, $i)) {
                     continue;
                 }
                 foreach ($keys as [$longer, $all]) {
@@ -69,6 +68,27 @@ final class PrefixIndexRule implements XmlRule
         }
 
         return $findings;
+    }
+
+    /**
+     * Whether X-DB-02 reports the index: a constraint, or an index before it, has exactly the same columns.
+     *
+     * @param list<array{DOMElement, list<string>}> $keys
+     */
+    private static function hasTwinToKeep(array $keys, int $index): bool
+    {
+        foreach ($keys as $i => [$key, $columns]) {
+            if ($i !== $index && $columns === $keys[$index][1] && ($i < $index || $key->localName === 'constraint')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static function isDisabled(DOMElement $element): bool
+    {
+        return in_array($element->getAttribute('disabled'), ['true', '1'], true);
     }
 
     private static function isBtree(DOMElement $key): bool

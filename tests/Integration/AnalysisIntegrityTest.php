@@ -794,7 +794,7 @@ final class AnalysisIntegrityTest extends TestCase
         );
         self::assertCount(1, $scriptNotices($report), 'the scripts are read by default');
 
-        file_put_contents($project . '/magento-perf-check.neon', "magentoPerf:\n    rules:\n        J-DEP-01:\n            enabled: false\n");
+        file_put_contents($project . '/magento-perf-check.neon', "magentoPerf:\n    rules:\n        J-DEP-01:\n            enabled: false\n        U-JS-01:\n            enabled: false\n");
         [, $stdout] = $this->runCommand($project, ['--format=json']);
         $report = json_decode($stdout, true);
         self::assertIsArray($report);

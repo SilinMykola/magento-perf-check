@@ -161,3 +161,22 @@ final class IteratedExpression
         }
     }
 }
+
+final class SameStatementAgain
+{
+    /**
+     * @param list<list<Select>> $groups
+     * @param list<int> $ids
+     */
+    public function run(AdapterInterface $connection, array $groups, array $ids): void
+    {
+        foreach ($groups as $selects) {
+            foreach ($selects as $select) {
+                $connection->fetchOne($select);
+                foreach ($ids as $id) {
+                    $connection->fetchOne($select, ['id' => $id]);
+                }
+            }
+        }
+    }
+}

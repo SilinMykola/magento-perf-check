@@ -29,6 +29,7 @@ final class HttpClientTimeoutRuleTest extends RuleTestCase
             [self::message('Magento\Framework\HTTP\Client\Curl', 'get'), 21],
             [self::message('Magento\Framework\HTTP\ClientInterface', 'post'), 22],
             [self::message('Magento\Framework\HTTP\Client\Curl', 'get'), 24],
+            [self::message('Magento\Framework\HTTP\Client\Curl', 'get'), 116],
         ]);
     }
 

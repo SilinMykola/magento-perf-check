@@ -38,7 +38,7 @@ With the grades of round 23:
 
 **U-LIB-01.** 61 of the 66 findings are store F. Without it, the two rounds have 35 graded findings, 18 of them `TP`, an impact share of 51 %. Counted once per file, this round has 32 files, 17 of them with a `TP`.
 
-**P-LOOP-13.** The false positive is a loop with a condition that one item meets. The impact share is two verdicts above the line, and 10 of the 14 `TP` are one module of round 23. The two rounds without that module have 17 findings, 15 of them correct and 4 `TP`. The next round should measure it again.
+**P-LOOP-13.** The false positive is a loop with a condition that one item meets. The impact share is one verdict above the line, and 10 of the 14 `TP` are one module of round 23. The two rounds without that module have 17 findings, 15 of them correct and 4 `TP`. The next round should measure it again.
 
 **U-LIB-02.** All 18 findings are two modules of store D, one of which breaks every e-mail.
 

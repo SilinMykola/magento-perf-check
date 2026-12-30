@@ -77,6 +77,12 @@ final class RemovedLibraryClassRule implements Rule
         if ($node instanceof Stmt\Class_) {
             return [...($node->extends !== null ? [$node->extends] : []), ...array_values($node->implements)];
         }
+        if ($node instanceof Stmt\Interface_) {
+            return array_values($node->extends);
+        }
+        if ($node instanceof Stmt\Enum_) {
+            return array_values($node->implements);
+        }
         if ($node instanceof Expr\New_ || $node instanceof Expr\StaticCall || $node instanceof Expr\StaticPropertyFetch) {
             return $node->class instanceof Name ? [$node->class] : [];
         }

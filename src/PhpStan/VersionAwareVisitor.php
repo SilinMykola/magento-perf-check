@@ -7,12 +7,13 @@ namespace Silin\MagentoPerfCheck\PhpStan;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt\ClassLike;
-use PhpParser\NodeFinder;
 use PhpParser\NodeVisitorAbstract;
 
 /**
  * Marks every node of a class that looks at the version it runs on with VERSION_AWARE: it calls class_exists(),
- * interface_exists(), method_exists() or version_compare(), or a method with "version" in its name.
+ * interface_exists(), method_exists() or version_compare(), or a method that by its name asks for the version of
+ * Magento: versionCompare(), isVersionAtLeast(), getMagentoVersion(), or getVersion() on the product metadata.
+ * Another getVersion() may be that of an API or of the module itself.
  * A module that supports several Magento versions keeps the code of the old ones, often in a method of its own
  * that the check in another method guards, so the whole class counts.
  */
@@ -38,7 +39,7 @@ final class VersionAwareVisitor extends NodeVisitorAbstract
     public function enterNode(Node $node): ?Node
     {
         if ($node instanceof ClassLike) {
-            $this->classes[] = (new NodeFinder())->findFirst($node->stmts, self::checksVersion(...)) !== null;
+            $this->classes[] = OwnCode::has($node, self::checksVersion(...));
         }
         if (end($this->classes) === true) {
             $node->setAttribute(self::VERSION_AWARE, true);
@@ -62,7 +63,24 @@ final class VersionAwareVisitor extends NodeVisitorAbstract
             return $node->name instanceof Node\Name && in_array(strtolower($node->name->getLast()), self::CHECKS, true);
         }
 
-        return ($node instanceof Expr\MethodCall || $node instanceof Expr\StaticCall)
-            && $node->name instanceof Node\Identifier && stripos($node->name->toString(), 'version') !== false;
+        if ((!$node instanceof Expr\MethodCall && !$node instanceof Expr\StaticCall) || !$node->name instanceof Node\Identifier) {
+            return false;
+        }
+        $method = $node->name->toString();
+        if (stripos($method, 'version') === false) {
+            return false;
+        }
+
+        return preg_match('/^(?:get|set|load|save|add|create|update)/i', $method) !== 1
+            || stripos($method, 'magento') !== false
+            || ($node instanceof Expr\MethodCall && self::isProductMetadata($node->var));
+    }
+
+    /** "$this->productMetadata", "$metadata" or "$this->getProductMetadata()". */
+    private static function isProductMetadata(Expr $receiver): bool
+    {
+        $name = $receiver instanceof Expr\PropertyFetch || $receiver instanceof Expr\MethodCall || $receiver instanceof Expr\Variable ? $receiver->name : null;
+
+        return stripos($name instanceof Node\Identifier ? $name->toString() : (is_string($name) ? $name : ''), 'metadata') !== false;
     }
 }

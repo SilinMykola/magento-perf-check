@@ -108,6 +108,24 @@ namespace HttpClientTimeoutFixture {
             $this->curl->get('https://example.com');
         }
     }
+
+    class NewClient
+    {
+        public function run(?object $helper): object
+        {
+            (new Curl())->get('https://example.com');
+            /** @var Curl $configured */
+            $configured = $helper?->getClient();
+            $configured->get('https://example.com');
+
+            return new class (new Curl()) {
+                public function __construct(private Curl $curl)
+                {
+                    $this->curl->setTimeout(5);
+                }
+            };
+        }
+    }
 }
 
 namespace HttpClientTimeoutFixture\Controller\Adminhtml {

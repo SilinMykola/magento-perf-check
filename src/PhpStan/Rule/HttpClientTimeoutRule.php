@@ -20,7 +20,7 @@ use Silin\MagentoPerfCheck\PhpStan\HttpTimeoutVisitor;
  * Left out, because the timeout may be set where the rule does not look: a client received as a
  * parameter of a method, one returned by a method other than a factory's create(), one in a
  * property that a parent class declares, and subclasses of the two clients. Admin classes
- * and console commands are left out too: the wait there keeps only the person who started them.
+ * and console commands are left out too: the rule looks for requests that visitors wait for.
  *
  * @implements Rule<MethodCall>
  */
@@ -64,7 +64,7 @@ final class HttpClientTimeoutRule implements Rule
         ];
     }
 
-    /** An admin page or a console command: the wait there keeps only the person who started it. */
+    /** An admin page or a console command: no visitor waits for it. */
     private static function holdsOnlyItsOwnUser(Scope $scope): bool
     {
         $class = $scope->getClassReflection();
@@ -75,6 +75,9 @@ final class HttpClientTimeoutRule implements Rule
 
     private function configuredElsewhere(Expr $client, Scope $scope): bool
     {
+        if ($client instanceof Expr\New_) {
+            return false;
+        }
         if ($client instanceof MethodCall) {
             return !$client->name instanceof Node\Identifier || $client->name->toLowerString() !== 'create';
         }

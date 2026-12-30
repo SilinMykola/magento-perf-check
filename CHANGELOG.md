@@ -16,7 +16,7 @@ A rule added to or removed from the default set, or a changed default severity, 
 
 ### Changed
 
-- **U-JS-01 and U-LOG-01 join the default set at `error`.** Previously they were experimental and off by default; now `success()`, `error()` or `complete()` on a jqXHR is reported on a project on Magento 2.4.6 or later, and `addError()` and the other Monolog 1 methods on 2.4.4 or later, or with such a `--target-version`, which can change a CI result. The old way still works: set `enabled: false` for them under `rules` in [`magento-perf-check.neon`](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/configuration.md). [Calibration round 23](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/calibration/round-23.md), with the earlier rounds, graded 27 and 60 findings, all correct. (no issue)
+- **U-JS-01 and U-LOG-01 join the default set at `error`.** Previously they were experimental and off by default; now `success()`, `error()` or `complete()` on a jqXHR is reported on a project on Magento 2.4.6 or later, and `addError()` and the other Monolog 1 methods on 2.4.4 or later, or with such a `--target-version`, which can change a CI result. The old way still works: set `enabled: false` for them under `rules` in [`magento-perf-check.neon`](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/configuration.md). [Calibration round 23](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/calibration/round-23.md), with the earlier rounds, graded 26 and 60 findings, all correct. (no issue)
 
 ## [0.13.0] - 2026-12-13
 

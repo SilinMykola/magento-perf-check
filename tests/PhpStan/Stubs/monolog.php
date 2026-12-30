@@ -41,7 +41,7 @@ namespace Monolog\Formatter {
 namespace Monolog\Processor {
     interface ProcessorInterface
     {
-        public function __invoke(array $record): array;
+        public function __invoke(array $record);
     }
 }
 

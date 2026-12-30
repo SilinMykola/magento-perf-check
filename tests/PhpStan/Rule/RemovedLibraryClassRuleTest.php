@@ -44,6 +44,10 @@ final class RemovedLibraryClassRuleTest extends RuleTestCase
             [self::zend('Zend_Http_Client'), 19],
             [self::zend('Zend_Http_Client'), 21],
             [self::zend('Zend_Validate_Abstract'), 30],
+            [self::zend('Zend_Validate_Interface'), 68],
+            [self::zend('Zend_Filter_Interface'), 72],
+            [self::zend('Zend_Date'), 82],
+            [self::zend('Zend_Currency'), 103],
         ]);
     }
 
@@ -72,7 +76,7 @@ final class RemovedLibraryClassRuleTest extends RuleTestCase
     {
         $this->project(
             '{"name": "magento/magento2ce", "require": {"laminas/laminas-mime": "^2.9"}}',
-            '[{"name": "magento/framework", "require": {"laminas/laminas-mime": "*"}}, {"name": "laminas/laminas-mail", "require": {"laminas/laminas-mime": "*"}}]',
+            '[{"name": "magento/framework", "require": {"laminas/laminas-mail": "*", "laminas/laminas-mime": "*"}}, {"name": "laminas/laminas-mail", "require": {"laminas/laminas-mime": "*"}}]',
         );
 
         $this->testFixture();
@@ -99,6 +103,27 @@ final class RemovedLibraryClassRuleTest extends RuleTestCase
         $this->analyse([self::FIXTURE], self::onlyZend());
     }
 
+    public function testDependencyOfALibraryThatTheProjectRequiresStays(): void
+    {
+        $this->project(
+            '{"name": "acme/shop", "require": {"magento/product-community-edition": "2.4.7", "laminas/laminas-mail": "*"}}',
+            '[{"name": "magento/product-community-edition", "require": {"laminas/laminas-mail": "*", "laminas/laminas-mime": "*"}},'
+                . ' {"name": "laminas/laminas-mail", "require": {"laminas/laminas-mime": "*"}}]',
+        );
+
+        $this->analyse([self::FIXTURE], self::onlyZend());
+    }
+
+    public function testCoreCheckoutKeepsNothing(): void
+    {
+        $this->project(
+            '{"name": "magento/magento2ce", "require": {"laminas/laminas-mail": "*"}}',
+            '[{"name": "laminas/laminas-mail", "require": {"laminas/laminas-mime": "*"}}]',
+        );
+
+        $this->testFixture();
+    }
+
     private function project(string $composer, string $installed): void
     {
         $this->project = sys_get_temp_dir() . '/mpc-lib-' . bin2hex(random_bytes(4));
@@ -117,6 +142,10 @@ final class RemovedLibraryClassRuleTest extends RuleTestCase
             [self::zend('Zend_Http_Client'), 19],
             [self::zend('Zend_Http_Client'), 21],
             [self::zend('Zend_Validate_Abstract'), 30],
+            [self::zend('Zend_Validate_Interface'), 68],
+            [self::zend('Zend_Filter_Interface'), 72],
+            [self::zend('Zend_Date'), 82],
+            [self::zend('Zend_Currency'), 103],
         ];
     }
 

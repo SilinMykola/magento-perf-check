@@ -15,6 +15,8 @@ A class that declares, with `array` as the type of its first parameter:
 - `format()` of a `Monolog\Formatter\FormatterInterface`;
 - `__invoke()` of a `Monolog\Processor\ProcessorInterface`.
 
+A method that the class takes from a trait counts too, and is reported on the line of the class.
+
 Not reported:
 - a parameter without a type, which works with both versions;
 - a named class in an `if` branch, usually one variant behind a version check;

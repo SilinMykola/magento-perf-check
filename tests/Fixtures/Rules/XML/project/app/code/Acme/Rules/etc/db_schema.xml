@@ -68,4 +68,26 @@
             <column name="post_id"/>
         </index>
     </table>
+    <table name="acme_twins" resource="default">
+        <column xsi:type="int" name="post_id" nullable="false"/>
+        <column xsi:type="int" name="tag_id" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="post_id"/>
+            <column name="tag_id"/>
+        </constraint>
+        <!-- X-DB-02 reports the second of the two, X-DB-03 the one that stays. -->
+        <index referenceId="ACME_TWINS_POST" indexType="btree">
+            <column name="post_id"/>
+        </index>
+        <index referenceId="ACME_TWINS_POST_AGAIN" indexType="btree">
+            <column name="post_id"/>
+        </index>
+        <index referenceId="ACME_TWINS_TAG" indexType="btree">
+            <column name="tag_id"/>
+        </index>
+        <index referenceId="ACME_TWINS_TAG_POST_OFF" indexType="btree" disabled="1">
+            <column name="tag_id"/>
+            <column name="post_id"/>
+        </index>
+    </table>
 </schema>

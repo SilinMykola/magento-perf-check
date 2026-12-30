@@ -6,10 +6,14 @@ namespace Silin\MagentoPerfCheck\PhpStan\Rule;
 
 use PhpParser\Node;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Stmt\ClassLike;
 use PHPStan\Analyser\Scope;
 use PHPStan\Node\InClassNode;
+use PHPStan\Reflection\ClassReflection;
+use PHPStan\Rules\IdentifierRuleError;
 use PHPStan\Rules\Rule;
 use PHPStan\Rules\RuleErrorBuilder;
+use ReflectionNamedType;
 use Silin\MagentoPerfCheck\PhpStan\ConditionalContextVisitor;
 use Silin\MagentoPerfCheck\PhpStan\OutsideObjectManager;
 
@@ -67,16 +71,43 @@ final class MonologRecordParameterRule implements Rule
                 ) {
                     continue;
                 }
-                $errors[] = RuleErrorBuilder::message(sprintf(
-                    '[%s] %s() of %s takes the log record as an array. Magento 2.4.8 requires Monolog 3, which passes a Monolog\LogRecord and '
-                    . 'declares it in the parent, so PHP cannot load this class. Declare the parameter as Monolog\LogRecord.',
-                    self::ID,
-                    $method->name->toString(),
-                    $class->isAnonymous() ? 'an anonymous class' : $class->getName(),
-                ))->identifier(self::IDENTIFIER)->line($method->getStartLine())->build();
+                $errors[] = self::error($method->name->toString(), $class, $method->getStartLine());
+            }
+            foreach ($methods as $method) {
+                if (self::takesArrayThroughTrait($class, $declaration, $method)) {
+                    $errors[] = self::error($class->getNativeReflection()->getMethod($method)->getName(), $class, $declaration->getStartLine());
+                }
             }
         }
 
         return $errors;
+    }
+
+    /** The method comes from a trait of the class: the trait has no Monolog ancestor of its own to be found by. */
+    private static function takesArrayThroughTrait(ClassReflection $class, ClassLike $declaration, string $method): bool
+    {
+        if ($declaration->getMethod($method) !== null) {
+            return false;
+        }
+        foreach ($class->getTraits() as $trait) {
+            if ($trait->getNativeReflection()->hasMethod($method)) {
+                $type = ($trait->getNativeReflection()->getMethod($method)->getParameters()[0] ?? null)?->getType();
+
+                return $type instanceof ReflectionNamedType && !$type->allowsNull() && $type->getName() === 'array';
+            }
+        }
+
+        return false;
+    }
+
+    private static function error(string $method, ClassReflection $class, int $line): IdentifierRuleError
+    {
+        return RuleErrorBuilder::message(sprintf(
+            '[%s] %s() of %s takes the log record as an array. Magento 2.4.8 requires Monolog 3, which passes a Monolog\LogRecord and '
+            . 'declares it in the parent, so PHP cannot load this class. Declare the parameter as Monolog\LogRecord.',
+            self::ID,
+            $method,
+            $class->isAnonymous() ? 'an anonymous class' : $class->getName(),
+        ))->identifier(self::IDENTIFIER)->line($line)->build();
     }
 }

@@ -32,6 +32,8 @@ final class AdapterQueryInLoopRuleTest extends RuleTestCase
             [$message, 26],
             // The outer loop chooses the table, the inner one the rows.
             [$message, 127],
+            // The select is the item of the outer loop, and runs again for each id.
+            [$message, 177],
         ]);
     }
 

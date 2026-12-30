@@ -160,12 +160,12 @@ U-LOG-01 SHALL have the version 2.4.4, and SHALL be in the default set, at `erro
 - **WHEN** the project runs Magento 2.4.3-p3 without `--target-version`, with U-LOG-01 enabled
 - **THEN** U-LOG-01 does not run, and with `--target-version=2.4.4` it runs
 
-#### Scenario: Off by default
-- **WHEN** the configuration does not enable U-LOG-01
+#### Scenario: Disabled
+- **WHEN** the configuration sets `enabled: false` for U-LOG-01
 - **THEN** U-LOG-01 does not run, whatever the version
 
 ### Requirement: U-LOG-02 Monolog record as an array
-U-LOG-02 SHALL report a class with `Monolog\Handler\HandlerInterface`, `Monolog\Handler\AbstractProcessingHandler`, `Monolog\Formatter\FormatterInterface` or `Monolog\Processor\ProcessorInterface` as an ancestor that declares `handle`, `isHandling`, `write`, `format` or `__invoke` with `array` as the type of the first parameter. It SHALL NOT report a named class in an `if` branch or a Composer plugin. It SHALL have the version 2.4.8 and be in the default set, at `error`.
+U-LOG-02 SHALL report a class with `Monolog\Handler\HandlerInterface`, `Monolog\Handler\AbstractProcessingHandler`, `Monolog\Formatter\FormatterInterface` or `Monolog\Processor\ProcessorInterface` as an ancestor that declares `handle`, `isHandling`, `write`, `format` or `__invoke`, itself or through a trait, with `array` as the type of the first parameter. It SHALL NOT report a named class in an `if` branch or a Composer plugin. It SHALL have the version 2.4.8 and be in the default set, at `error`.
 
 #### Scenario: Handler of a module
 - **WHEN** a class that extends `Magento\Framework\Logger\Handler\Base` declares `write(array $record): void`
@@ -176,7 +176,7 @@ U-LOG-02 SHALL report a class with `Monolog\Handler\HandlerInterface`, `Monolog\
 - **THEN** U-LOG-02 reports nothing
 
 ### Requirement: U-LIB-01 and U-LIB-02 classes of libraries that Magento dropped
-U-LIB-01 SHALL report code that needs a Zend Framework 1 class that no `magento/zend-*` package has, from 2.4.6, and U-LIB-02 code that needs a class of laminas-crypt, laminas-db, laminas-file, laminas-mail, laminas-math, laminas-mime or laminas-oauth, from 2.4.8: `new`, a static call or property, a class constant other than `::class`, `extends` and `implements`. They SHALL NOT report a class that calls `class_exists`, `interface_exists`, `method_exists`, `version_compare` or a method with "version" in its name, nor a package that the project's `composer.json` requires, or an installed package that is neither Magento's or Laminas's own nor required by them, directly or through others, unless `composer.json` requires that one itself. Both SHALL be at `error`, U-LIB-01 in the default set and U-LIB-02 experimental.
+U-LIB-01 SHALL report code that needs a Zend Framework 1 class that no `magento/zend-*` package has, from 2.4.6, and U-LIB-02 code that needs a class of laminas-crypt, laminas-db, laminas-file, laminas-mail, laminas-math, laminas-mime or laminas-oauth, from 2.4.8: `new`, a static call or property, a class constant other than `::class`, `extends` and `implements`. They SHALL NOT report a class that calls `class_exists`, `interface_exists`, `method_exists`, `version_compare` or a method that by its name asks for the version of Magento (`versionCompare()`, `getMagentoVersion()`, or `getVersion()` on the product metadata), nor a package that the project's `composer.json` requires, or a package that it requires itself or that did not come with Magento does, directly or through others. Both SHALL be at `error`, U-LIB-01 in the default set and U-LIB-02 experimental.
 
 #### Scenario: Template
 - **WHEN** a template prints `\Zend_Json::encode($config)`

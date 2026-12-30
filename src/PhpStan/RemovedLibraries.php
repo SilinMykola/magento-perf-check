@@ -76,14 +76,18 @@ final class RemovedLibraries
         $root = self::json($this->projectRoot . '/composer.json');
         // A checkout of magento/magento2 is the core itself: what it requires is what a release drops. A project keeps
         // its own requirements, also under the name that composer create-project gives it, magento/project-*-edition.
-        $byProject = str_starts_with(self::name($root), 'magento/magento2') ? [] : self::requires($root);
-        $required = $byProject;
+        $isCore = str_starts_with(self::name($root), 'magento/magento2');
+        $byProject = $isCore ? [] : self::requires($root);
         $packages = $this->installedPackages();
-        $fromMagento = self::broughtByMagento($packages);
-        foreach ($packages as $name => $requires) {
-            if (!isset($fromMagento[$name]) || (isset($byProject[$name]) && !self::isMagentos($name))) {
-                $required += $requires;
-            }
+        $magentos = array_filter(array_keys($packages), self::isMagentos(...));
+        $fromMagento = self::withDependencies([...$magentos, ...($isCore ? array_keys(self::requires($root)) : [])], $packages);
+        $kept = array_filter(
+            [...array_keys($byProject), ...array_keys($packages)],
+            static fn (string $name): bool => !self::isMagentos($name) && (isset($byProject[$name]) || !isset($fromMagento[$name])),
+        );
+        $required = $byProject;
+        foreach (self::withDependencies($kept, array_diff_key($packages, array_flip($magentos))) as $name => $_) {
+            $required += $packages[$name] ?? [];
         }
 
         return $required;
@@ -107,19 +111,19 @@ final class RemovedLibraries
     }
 
     /**
-     * Magento's own packages and everything they require, directly or not.
+     * The given packages and everything they require, directly or not.
      *
+     * @param array<string> $names
      * @param array<string, array<string, true>> $packages
      * @return array<string, true>
      */
-    private static function broughtByMagento(array $packages): array
+    private static function withDependencies(array $names, array $packages): array
     {
         $found = [];
-        $queue = array_values(array_filter(array_keys($packages), self::isMagentos(...)));
-        while (($name = array_pop($queue)) !== null) {
+        while (($name = array_pop($names)) !== null) {
             if (!isset($found[$name])) {
                 $found[$name] = true;
-                array_push($queue, ...array_keys($packages[$name] ?? []));
+                array_push($names, ...array_keys($packages[$name] ?? []));
             }
         }
 
@@ -128,7 +132,7 @@ final class RemovedLibraries
 
     private static function isMagentos(string $name): bool
     {
-        return preg_match('#^(?:magento|mage-os|laminas)/#', $name) === 1;
+        return preg_match('#^(?:magento|mage-os)/#', $name) === 1;
     }
 
     /**

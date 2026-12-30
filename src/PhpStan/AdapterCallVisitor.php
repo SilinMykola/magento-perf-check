@@ -72,7 +72,7 @@ final class AdapterCallVisitor extends NodeVisitorAbstract
                 $first = CallArgs::of($node)[0]->value ?? null;
                 $node->setAttribute(self::ITEM_LOOPS, array_values(array_filter(
                     // "foreach ($batches as $select)": the statements are prepared, one per batch.
-                    $first !== null && $this->isItemOfALoop($first) ? [] : $this->loops,
+                    $first !== null ? $this->loopsInsideItsBatches($first) : $this->loops,
                     static fn (Stmt\Foreach_ $loop): bool => !self::needsOwnStatement($loop, $node, in_array($method, self::WRITES, true)),
                 )));
             }
@@ -99,15 +99,21 @@ final class AdapterCallVisitor extends NodeVisitorAbstract
         return null;
     }
 
-    private function isItemOfALoop(Expr $expr): bool
+    /**
+     * The enclosing loops, without the one whose items are the statements and those around it. A loop inside that one
+     * runs the same statement again for each of its items.
+     *
+     * @return list<Stmt\Foreach_>
+     */
+    private function loopsInsideItsBatches(Expr $statement): array
     {
-        foreach ($this->loops as $loop) {
-            if (self::isItem($loop, $expr)) {
-                return true;
+        for ($i = count($this->loops) - 1; $i >= 0; $i--) {
+            if (self::isItem($this->loops[$i], $statement)) {
+                return array_slice($this->loops, $i + 1);
             }
         }
 
-        return false;
+        return $this->loops;
     }
 
     private static function needsOwnStatement(Stmt\Foreach_ $loop, Expr\MethodCall $call, bool $write): bool

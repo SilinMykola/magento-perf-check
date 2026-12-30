@@ -71,3 +71,36 @@ if (\Composer\InstalledVersions::getVersion('monolog/monolog') < '3') {
         }
     }
 }
+
+trait WritesArrays
+{
+    protected function write(array $record): void
+    {
+    }
+}
+
+class HandlerWithTrait extends AbstractProcessingHandler
+{
+    use WritesArrays;
+}
+
+trait WritesAnything
+{
+    protected function write($record): void
+    {
+    }
+}
+
+class HandlerWithOpenTrait extends AbstractProcessingHandler
+{
+    use WritesAnything;
+}
+
+class HandlerThatOverridesTheTrait extends AbstractProcessingHandler
+{
+    use WritesArrays;
+
+    protected function write($record): void
+    {
+    }
+}

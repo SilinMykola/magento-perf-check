@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Severity | `error` (`magentoPerf.removedLaminasClass`) |
-| Status | experimental, off by default: [calibration round 23](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/calibration/round-23.md) found 21 findings, all correct, most of them on e-mails sent from the admin (impact share 14 %). Enable it with `enabled: true` in `magento-perf-check.neon` |
+| Status | experimental, off by default: calibration rounds [23](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/calibration/round-23.md) and [24](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/calibration/round-24.md) graded 39 findings, all correct, but 23 break only an admin action or a rare case (impact share 41 %). Enable it with `enabled: true` in `magento-perf-check.neon` |
 | Analyzer | PHPStan |
 | Upgrade rule | for Magento 2.4.8: runs when the installed version or `--target-version` is 2.4.8 or newer ([configuration](../configuration.md#upgrade-rules)) |
 | Protects | compatibility ([ADR 8](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/adr/0008-scope-beyond-performance.md)) |
@@ -16,7 +16,7 @@ Only code that fails without the class counts: `new`, a static call or property,
 
 Not reported:
 - a `catch`, an `instanceof`, `::class`, a type declaration or a doc comment: they do not load the class;
-- a class that looks at the version it runs on: it calls `class_exists()`, `interface_exists()`, `method_exists()` or `version_compare()`, or a method with "version" in its name. Modules for several Magento versions keep the code of the old ones that way;
+- a class that looks at the version it runs on: it calls `class_exists()`, `interface_exists()`, `method_exists()` or `version_compare()`, or a method that by its name asks for the version of Magento, such as `versionCompare()`, `getMagentoVersion()` or `getVersion()` on the product metadata. Modules for several Magento versions keep the code of the old ones that way, often behind a check in another method, so the whole class is left out, also when the check is about something else;
 - a package that the project keeps: its `composer.json` requires it, or an installed package does that is not from `magento/*`, `mage-os/*` or `laminas/*`. A `require` in a module under `app/code` installs nothing, so it does not count.
 
 ## Why it breaks

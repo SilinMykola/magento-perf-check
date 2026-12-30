@@ -30,6 +30,7 @@ final class MonologRecordParameterRuleTest extends RuleTestCase
             [self::message('write', 'Handler'), 18],
             [self::message('format', 'Formatter'), 30],
             [self::message('__invoke', 'Processor'), 38],
+            [self::message('write', 'HandlerWithTrait'), 82],
         ]);
     }
 

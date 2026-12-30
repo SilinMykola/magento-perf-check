@@ -38,7 +38,7 @@ An upgrade rule finds code that a Magento release breaks. The corpus holds modul
 
 **U-LOG-02.** 7 modules; 9 of the findings are the AvaTax module, without which 7 of 8 are `TP`. Four findings of a second copy of the same files are not counted.
 
-**U-JS-01.** 7 modules; 14 of the findings are one payment module. The impact share is on the line. Rounds [18](round-18.md) and [22](round-22.md) add five other findings, all correct; with their admin scripts counted as `TP-low` too, 15 of 27 are `TP`.
+**U-JS-01.** 7 modules; 14 of the findings are one payment module. The impact share is on the line. Rounds [18](round-18.md) and [22](round-22.md) add four other findings, all correct, as two of theirs are in this snapshot too; with the admin script counted as `TP-low`, 14 of 26 are `TP`, 54 %.
 
 **U-LOG-01.** 9 modules, but 181 of the 221 findings and 24 of the sample are one payment module, which logs on its normal path. Together with [round 19](round-19.md), 60 findings are graded, all correct, 39 of them `TP`.
 

@@ -42,7 +42,7 @@ final class HttpTimeoutVisitor extends NodeVisitorAbstract
     public function enterNode(Node $node): ?Node
     {
         if ($node instanceof ClassLike) {
-            $this->classes[] = (new NodeFinder())->findFirst($node->stmts, self::maySetTimeout(...)) !== null;
+            $this->classes[] = OwnCode::has($node, self::maySetTimeout(...));
         } elseif ($node instanceof ClassMethod) {
             self::markForeignClients($node);
         } elseif ($node instanceof Expr\MethodCall && end($this->classes) === true) {
@@ -65,7 +65,8 @@ final class HttpTimeoutVisitor extends NodeVisitorAbstract
     {
         $foreign = [];
         foreach ((new NodeFinder())->findInstanceOf($method->stmts ?? [], Expr\Assign::class) as $assign) {
-            if ($assign->var instanceof Expr\Variable && is_string($assign->var->name) && $assign->expr instanceof Expr\MethodCall
+            if ($assign->var instanceof Expr\Variable && is_string($assign->var->name)
+                && ($assign->expr instanceof Expr\MethodCall || $assign->expr instanceof Expr\NullsafeMethodCall)
                 && !($assign->expr->var instanceof Expr\Variable && $assign->expr->var->name === 'this')
                 && !($assign->expr->name instanceof Node\Identifier && $assign->expr->name->toLowerString() === 'create')
             ) {
