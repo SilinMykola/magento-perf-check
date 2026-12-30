@@ -20,7 +20,7 @@ The findings and grades of this round:
 
 | Rule | Findings | TP | TP-low | FP | Precision | Impact share |
 |---|---|---|---|---|---|---|
-| U-LIB-01 | 66 | 41 | 25 | 0 | 100 % | 62 % |
+| U-LIB-01 | 66 | 44 | 22 | 0 | 100 % | 67 % |
 | P-LOOP-13 | 7 | 2 | 4 | 1 | 86 % | 33 % |
 | U-LOG-02 | 6 | 5 | 1 | 0 | 100 % | 83 % |
 | U-LIB-02 | 18 | 13 | 5 | 0 | 100 % | 72 % |
@@ -30,17 +30,28 @@ With the grades of round 23:
 
 | Rule | Severity | Findings | Sampled | TP | TP-low | FP | Unclear | Precision | Impact share | Decision |
 |---|---|---|---|---|---|---|---|---|---|---|
-| [U-LIB-01](../rules/U-LIB-01.md) | error | 164 | 96 | 55 | 41 | 0 | 0 | 100 % | 57 % | default set |
+| [U-LIB-01](../rules/U-LIB-01.md) | error | 164 | 96 | 59 | 37 | 0 | 0 | 100 % | 61 % | default set |
 | [P-LOOP-13](../rules/P-LOOP-13.md) | warning | 29 | 29 | 14 | 13 | 2 | 0 | 93 % | 52 % | default set |
 | [U-LOG-02](../rules/U-LOG-02.md) | error | 23 | 23 | 21 | 2 | 0 | 0 | 100 % | 91 % | default set |
 | [U-LIB-02](../rules/U-LIB-02.md) | error | 39 | 39 | 16 | 23 | 0 | 0 | 100 % | 41 % | experimental |
 | [P-EXT-03](../rules/P-EXT-03.md) | warning | 42 | 42 | 19 | 23 | 0 | 0 | 100 % | 45 % | experimental |
 
-**U-LIB-01.** 61 of the 66 findings are store F. Without it, the two rounds have 35 graded findings, 18 of them `TP`, an impact share of 51 %. Counted once per file, this round has 32 files, 17 of them with a `TP`.
+**U-LIB-01.** 61 of the 66 findings are store F. Without it, the two rounds have 35 graded findings, 19 of them `TP`, an impact share of 54 %. Counted once per file, this round has 32 files, 18 of them with a `TP`.
 
 **P-LOOP-13.** The false positive is a loop with a condition that one item meets. The impact share is one verdict above the line, and 10 of the 14 `TP` are one module of round 23. The two rounds without that module have 17 findings, 15 of them correct and 4 `TP`. The next round should measure it again.
 
 **U-LIB-02.** All 18 findings are two modules of store D, one of which breaks every e-mail.
+
+## Re-check
+
+On 2026-12-30, after the release of 0.14.0, the owner of the project read twelve verdicts of rounds 23 and 24 with the code: eight of P-LOOP-13 and four of U-LIB-01.
+
+- **P-LOOP-13:** he agreed with seven and asked about one, a filter of blog comments by URL key that was graded `TP-low` because there is usually one key. The callers in the module pass one value or numeric ids, which skip the query, so the verdict stays.
+- **U-LIB-01:** he agreed with one and left three to the grader. Two of them changed from `TP-low` to `TP`, four findings in all, and the tables above have the new numbers:
+  - a mail transport in store F, three findings. The grader had taken its `preference` for unused because the `for` attribute starts with a backslash, but Magento strips it ([Config.php#L254](https://github.com/magento/magento2/blob/a385d02f60ee6dfa052f12cdc7d82e956581fba5/lib/internal/Magento/Framework/ObjectManager/Config/Config.php#L254)), so every e-mail of the store goes through that class.
+  - an import of currency rates in round 23, one finding: an integration flow, as the grading of that round defines `TP`.
+
+No verdict of P-LOOP-13 changed, and no decision changes.
 
 ## Decision
 

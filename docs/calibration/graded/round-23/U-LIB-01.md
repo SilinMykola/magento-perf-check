@@ -12,7 +12,7 @@
 | 6 | `app/code/Doofinder/Feed/Helper/StoreConfig.php:863` | TP-low | set-up of the search engine or its status in the admin |
 | 7 | `app/code/Doofinder/Feed/Helper/StoreConfig.php:874` | TP-low | set-up of the search engine or its status in the admin |
 | 8 | `app/code/Eadesigndev/ComposerRepo/Controller/Adminhtml/Index/PostDataProcessor.php:38` | TP-low | admin save |
-| 9 | `app/code/Faonni/Bitcoin/Model/Import/Bitcoincharts.php:57` | TP-low | import of currency rates |
+| 9 | `app/code/Faonni/Bitcoin/Model/Import/Bitcoincharts.php:57` | TP | the import of currency rates, an integration flow; `TP-low` until the re-check of 2026-12-30 |
 | 10 | `app/code/Goomento/PageBuilder/Builder/Managers/Tags.php:377` | TP | parses dynamic tags while a page is rendered |
 | 11 | `app/code/Goomento/PageBuilder/Model/BetterCaching.php:172` | TP | storefront rendering of a built page |
 | 12 | `app/code/Goomento/PageBuilder/Model/BetterCaching.php:190` | TP | storefront rendering of a built page |

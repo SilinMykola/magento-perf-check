@@ -16,7 +16,7 @@ All 66 findings. Verdicts: TP, TP-low, FP, unclear. Graded on 2026-12-30 by one 
 | 33–39 | store F | a help desk module: the cron job that turns customer e-mails into tickets, `Zend_Mime` and `Zend_Mail_Storage` constants | TP | the job fails on the first message with such a header |
 | 40–41 | store F | the same job, the fallback for a message without a content type | TP-low | rare message |
 | 42 | store F | the help desk ticket, validation of copy recipients | TP-low | only a ticket with copy recipients |
-| 43–45 | store F | a mail transport of the newsletter module | TP-low | its `preference` names the class with a leading backslash, which Magento does not match, so nothing seems to use it |
+| 43–45 | store F | a mail transport of the newsletter module | TP | the module sets it as the `preference` of Magento's mail transport, so every e-mail of the store goes through it; `TP-low` until the re-check of 2026-12-30, which found that Magento strips the leading backslash of the `for` attribute |
 | 46 | store F | a checkout module template that the theme overrides | TP-low | not rendered in this store |
 | 47–50 | store F | an admin action that sends a return label by e-mail | TP-low | admin only |
 | 51–55 | store F | purchase and barcode classes of a stock management module | TP-low | admin only |
