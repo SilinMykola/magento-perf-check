@@ -34,6 +34,18 @@ services:
         tags:
             - phpstan.collector
     -
+        class: Silin\MagentoPerfCheck\PhpStan\RemovedLibraries
+        arguments:
+            projectRoot: %magentoPerf.projectRoot%
+    -
+        class: Silin\MagentoPerfCheck\PhpStan\VersionAwareVisitor
+        tags:
+            - phpstan.parser.richParserNodeVisitor
+    -
+        class: Silin\MagentoPerfCheck\PhpStan\HttpTimeoutVisitor
+        tags:
+            - phpstan.parser.richParserNodeVisitor
+    -
         class: Silin\MagentoPerfCheck\PhpStan\ResolverCallCollector
         tags:
             - phpstan.collector
@@ -57,6 +69,10 @@ rules:
     - Silin\MagentoPerfCheck\PhpStan\Rule\WebapiConstructorParameterRule
     - Silin\MagentoPerfCheck\PhpStan\Rule\LoopCallQueryRule
     - Silin\MagentoPerfCheck\PhpStan\Rule\ConsoleCommandReturnTypeRule
-    # An upgrade rule of the default set: the magento-perf-check command runs it by Magento version; PHPStan alone has no such gate.
+    - Silin\MagentoPerfCheck\PhpStan\Rule\AdapterWriteInLoopRule
+    - Silin\MagentoPerfCheck\PhpStan\Rule\HttpClientTimeoutRule
+    # Upgrade rules, those of the default set included: the magento-perf-check command runs them by Magento version; PHPStan alone has no such gate.
     - Silin\MagentoPerfCheck\PhpStan\Rule\ConsoleCommandExecuteResultRule
     - Silin\MagentoPerfCheck\PhpStan\Rule\MonologAddMethodRule
+    - Silin\MagentoPerfCheck\PhpStan\Rule\MonologRecordParameterRule
+    - Silin\MagentoPerfCheck\PhpStan\Rule\RemovedLibraryClassRule

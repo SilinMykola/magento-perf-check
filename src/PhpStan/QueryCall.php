@@ -138,6 +138,18 @@ final class QueryCall
         return $this->types->repository($type);
     }
 
+    /** P-LOOP-13: a fetch*() on the database adapter. query() may also write or change the schema, so it is not one. */
+    public function adapterFetch(MethodCall $call, Scope $scope): bool
+    {
+        return in_array(self::method($call), array_diff(self::ADAPTER_QUERIES, ['query']), true) && $this->onAdapter($call, $scope);
+    }
+
+    /** Whether the receiver is the database adapter; getConnection() of a resource model may also return false. */
+    public function onAdapter(MethodCall $call, Scope $scope): bool
+    {
+        return $this->types->subtypeOf($scope->getType($call->var), self::DB_ADAPTER) !== null;
+    }
+
     /** X-GQL-02: the class of a call that makes a synchronous HTTP request. */
     public function httpRequest(MethodCall $call, Scope $scope): ?string
     {

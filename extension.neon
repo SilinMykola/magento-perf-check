@@ -59,6 +59,10 @@ services:
         class: Silin\MagentoPerfCheck\PhpStan\CollectionStateVisitor
         tags:
             - phpstan.parser.richParserNodeVisitor
+    -
+        class: Silin\MagentoPerfCheck\PhpStan\AdapterCallVisitor
+        tags:
+            - phpstan.parser.richParserNodeVisitor
 
 rules:
     - Silin\MagentoPerfCheck\PhpStan\Rule\ModelLoadInLoopRule
@@ -80,6 +84,7 @@ rules:
     - Silin\MagentoPerfCheck\PhpStan\Rule\AroundPluginRule
     - Silin\MagentoPerfCheck\PhpStan\Rule\RepositoryListInLoopRule
     - Silin\MagentoPerfCheck\PhpStan\Rule\ResourceLoadInLoopRule
+    - Silin\MagentoPerfCheck\PhpStan\Rule\AdapterQueryInLoopRule
     - Silin\MagentoPerfCheck\PhpStan\Rule\ObjectManagerInLoopRule
     - Silin\MagentoPerfCheck\PhpStan\Rule\CategoryIdsInLoopRule
     - Silin\MagentoPerfCheck\PhpStan\Rule\DirectReindexRule

@@ -11,11 +11,11 @@ Finds performance and Full Page Cache anti-patterns in Magento 2 and Mage-OS cod
 ```text
 $ vendor/bin/magento-perf-check --paths=app/code/Mollie/Payment/Controller/Express/Process.php,app/code/Magefan/Community/Model/GetCategoryByProduct.php
 ERROR   P-FPC-06    State change in a GET-only controller  1 finding
-        https://github.com/SilinMykola/magento-perf-check/blob/v0.13.0/docs/rules/P-FPC-06.md
+        https://github.com/SilinMykola/magento-perf-check/blob/v0.14.0/docs/rules/P-FPC-06.md
         app/code/Mollie/Payment/Controller/Express/Process.php:58
 
 ERROR   P-LOOP-01   Model load() or repository get()/getById() inside a loop  1 finding
-        https://github.com/SilinMykola/magento-perf-check/blob/v0.13.0/docs/rules/P-LOOP-01.md
+        https://github.com/SilinMykola/magento-perf-check/blob/v0.14.0/docs/rules/P-LOOP-01.md
         app/code/Magefan/Community/Model/GetCategoryByProduct.php:73
 
 2 finding(s): 2 error, 0 warning, 0 info. Analyzed app/code/Mollie/Payment/Controller/Express/Process.php, app/code/Magefan/Community/Model/GetCategoryByProduct.php in 0.8 s.
@@ -23,6 +23,17 @@ Run with --verbose for the message of each finding, or use --format=json.
 ```
 
 Real output on two published modules (`magefan/module-community` 2.4.9 and `mollie/magento2` 3.2.0); both findings were confirmed by reading the code during [calibration](docs/calibration.md). In a terminal the report is colored and each rule ID is a link to its page; `--verbose` adds the message of each finding, which says what to change.
+
+## Features
+
+- **PHP rules that know types**: built on PHPStan 1.12 and 2.x, so a rule sees a collection, a repository or a session, not just a method name.
+- **XML and Full Page Cache rules**: layout, `events.xml`, `di.xml`, `.graphqls`, queues, cron, indexers and `db_schema.xml`.
+- **Storefront templates and JavaScript**, for Luma and Hyvä themes.
+- **Upgrade checks**: code that breaks on a newer Magento release, with `--target-version` ([upgrade rules](docs/configuration.md#upgrade-rules)).
+- **Store settings** locked in `app/etc/config.php` (experimental, off by default).
+- **A source behind every rule**: each finding links to a rule page with its sources ([rule catalog](docs/rules.md)); every rule of the default set rests on official Adobe or Hyvä documentation or core code and was [calibrated](docs/calibration.md) on real modules.
+- **CI ready**: table, JSON, SARIF, Checkstyle and GitHub annotations ([CI](docs/ci.md)), exit codes, a [baseline](docs/baseline.md) that reports only new findings, and `--compare` of two saved reports: findings per rule family before and after, resolved and new.
+- **Read-only**: needs the project's `composer install`, but no database, container or running store.
 
 ## Quick start
 
@@ -44,12 +55,13 @@ It analyzes `app/code` and `app/design` with type-aware [PHPStan](https://phpsta
 
 ## What it finds
 
-66 rules: 39 on by default, 27 experimental. A few of them:
+73 rules: 44 on by default, 29 experimental. A few of them:
 
-- **Queries in loops:** `load()`, `getById()`, `getList()` or a new collection inside a loop (P-LOOP-01, P-LOOP-02, P-LOOP-09, P-LOOP-10).
+- **Queries in loops:** `load()`, `getById()`, `getList()`, a new collection or a database adapter `fetch*()` inside a loop (P-LOOP-01, P-LOOP-02, P-LOOP-09, P-LOOP-10, P-LOOP-13).
 - **Full Page Cache breakers:** `cacheable="false"` on the default, catalog and CMS handles (X-LAY-03), state changes in GET-only controllers (P-FPC-06), no-cache headers on cacheable pages (P-FPC-05), cache flushes and `reindexAll()` from request code (P-FPC-09, P-FPC-10), ESI blocks on entity pages (X-LAY-02).
 - **Expensive wiring:** sessions injected without a Proxy (P-DI-01), events dispatched in constructors (P-DI-03), observers on every model load or block render (X-EVT-01, X-EVT-03).
 - **Configuration:** `sections.xml` that reloads all customer data on every POST (X-SEC-01), GraphQL `@cache` without an identity (X-GQL-01), synchronous queue topics (X-MQ-01), indexers without mview (X-IDX-01), tables without a primary key (X-DB-01).
+- **Upgrades:** console commands without an `int` or `never` return type (U-CLI-01, 2.4.9), log handlers that Monolog 3 cannot load (U-LOG-02, 2.4.8), Zend Framework 1 classes that are gone (U-LIB-01, 2.4.6), Ajax callbacks that went with jquery-migrate (U-JS-01, 2.4.6).
 
 Full list with severities and sources: [docs/rules.md](docs/rules.md). Every rule has its own page with bad and good examples, how to suppress it and its known false positives.
 

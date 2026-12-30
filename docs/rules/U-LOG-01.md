@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Severity | `error` (`magentoPerf.monologAddMethod`) |
-| Status | experimental, off by default: [calibration round 19](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/calibration/round-19.md) found 38 findings on private stores, all correct, but most of the sampled ones are on admin actions, setup or rare failure paths (impact share 40 %). Enable it with `enabled: true` in `magento-perf-check.neon` |
+| Status | default set: [calibration rounds 19](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/calibration/round-19.md) and [23](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/calibration/round-23.md) graded 60 findings, all correct, 39 of them on a storefront, order or integration flow |
 | Analyzer | PHPStan |
 | Upgrade rule | for Magento 2.4.4: runs when the installed version or `--target-version` is 2.4.4 or newer ([configuration](../configuration.md#upgrade-rules)) |
 | Protects | compatibility ([ADR 8](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/adr/0008-scope-beyond-performance.md)) |

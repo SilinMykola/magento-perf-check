@@ -1,6 +1,6 @@
 # Rules
 
-39 rules in the default set and 27 experimental ones, after [calibration](calibration.md) on Magento 2.4.9 core and the 25 most-downloaded Packagist modules. Each ID links to its page with examples, how to suppress it, known false positives and the sources it rests on.
+44 rules in the default set and 29 experimental ones, after [calibration](calibration.md) on Magento 2.4.9 core and the 25 most-downloaded Packagist modules. Each ID links to its page with examples, how to suppress it, known false positives and the sources it rests on.
 
 **Sources:** A is official Adobe or Hyvä documentation; B is Magento core code pinned to a commit, or a magento/magento2 issue with a confirmed reproduction or measurements. Every rule in the default set has at least one A or B source. See [What our rules are based on](../README.md#what-our-rules-are-based-on).
 
@@ -38,6 +38,7 @@ Severity is the default; change it per rule in [`magento-perf-check.neon`](confi
 | [P-LOOP-05](rules/P-LOOP-05.md) | Product getCategoryIds() inside a loop | warning | B |
 | [P-LOOP-09](rules/P-LOOP-09.md) | Repository getList() with search criteria once per item of a loop | warning | A |
 | [P-LOOP-10](rules/P-LOOP-10.md) | Resource model load() inside a loop | warning | A, B |
+| [P-LOOP-13](rules/P-LOOP-13.md) | Database adapter fetch once per item of a loop | warning | A, B |
 | [P-LOOP-11](rules/P-LOOP-11.md) | ObjectManager get() or create() inside a loop | error | A, B |
 | [P-IDX-01](rules/P-IDX-01.md) | reindexRow()/reindexList() in request code without isScheduled() | warning | A, B |
 | [X-LAY-03](rules/X-LAY-03.md) | Block with cacheable="false" on the default, catalog or CMS handle | error | A, B |
@@ -49,6 +50,10 @@ Severity is the default; change it per rule in [`magento-perf-check.neon`](confi
 | [J-DEP-01](rules/J-DEP-01.md) | Storefront JavaScript that depends on the whole jQuery UI library (jquery/ui) | warning | A, B |
 | [U-CLI-02](rules/U-CLI-02.md) | Console command whose execute() can return something other than an int (Magento 2.4.6, Symfony Console 5.4) | error | A, B |
 | [U-CLI-01](rules/U-CLI-01.md) | Console command whose execute() has no int return type (Magento 2.4.9, Symfony Console 7.4) | error | A, B |
+| [U-JS-01](rules/U-JS-01.md) | success(), error() or complete() on a jqXHR, which jquery-migrate added back until Magento 2.4.6 | error | A, B |
+| [U-LOG-01](rules/U-LOG-01.md) | addError(), addInfo() and the other Monolog 1 methods that Monolog 2 removed (Magento 2.4.4) | error | B, C |
+| [U-LOG-02](rules/U-LOG-02.md) | Monolog handler, formatter or processor that takes the record as an array (Magento 2.4.8, Monolog 3) | error | A, B |
+| [U-LIB-01](rules/U-LIB-01.md) | Zend Framework 1 class that Magento does not install from 2.4.6 | error | A, B |
 
 ## Experimental (off by default)
 
@@ -81,8 +86,10 @@ These are not in the default set: calibration measured them below their precisio
 | [S-FN-01](rules/S-FN-01.md) | sleep(), time_nanosleep() or session_*() call, through magento-coding-standard | warning | C |
 | [P-API-01](rules/P-API-01.md) | Web API input field that only an unsupported constructor parameter could set | warning | A, B |
 | [P-LOOP-12](rules/P-LOOP-12.md) | Method that runs a query, called inside a loop | warning | A, B |
-| [U-JS-01](rules/U-JS-01.md) | success(), error() or complete() on a jqXHR, which jquery-migrate added back until Magento 2.4.6 | error | A, B |
-| [U-LOG-01](rules/U-LOG-01.md) | addError(), addInfo() and the other Monolog 1 methods that Monolog 2 removed (Magento 2.4.4) | error | B, C |
+| [P-LOOP-14](rules/P-LOOP-14.md) | Database adapter insert, update or delete once per item of a loop | info | A, B |
+| [P-EXT-03](rules/P-EXT-03.md) | Magento HTTP client used without a timeout | warning | A, B |
+| [X-DB-03](rules/X-DB-03.md) | db_schema.xml index that is the start of a longer key | info | A, C |
+| [U-LIB-02](rules/U-LIB-02.md) | Laminas class of a package that Magento does not install from 2.4.8 | error | B |
 
 ## Planned
 
