@@ -15,6 +15,36 @@ namespace Monolog {
     }
 }
 
+// The parts of Monolog 2 that take a record; Monolog 3 declares LogRecord there instead of array.
+namespace Monolog\Handler {
+    interface HandlerInterface
+    {
+        public function isHandling(array $record): bool;
+        public function handle(array $record): bool;
+    }
+
+    abstract class AbstractProcessingHandler implements HandlerInterface
+    {
+        public function isHandling(array $record): bool { return true; }
+        public function handle(array $record): bool { $this->write($record); return true; }
+        abstract protected function write(array $record): void;
+    }
+}
+
+namespace Monolog\Formatter {
+    interface FormatterInterface
+    {
+        public function format(array $record);
+    }
+}
+
+namespace Monolog\Processor {
+    interface ProcessorInterface
+    {
+        public function __invoke(array $record);
+    }
+}
+
 namespace Psr\Log {
     interface LoggerInterface
     {

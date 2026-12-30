@@ -112,6 +112,26 @@ final class UpgradeGateTest extends TestCase
         );
     }
 
+    public function testLibraryRulesRunFromTheReleaseThatDroppedTheLibrary(): void
+    {
+        $registry = new RuleRegistry();
+        $versions = ['2.4.5-p14', '2.4.6', '2.4.7-p10', '2.4.8', '2.4.9'];
+        // Zend Framework 1 left with 2.4.6; laminas-mail and Monolog 2 with 2.4.8. No earlier patch release has these changes.
+        $expected = [
+            'U-LIB-01' => [false, true, true, true, true],
+            'U-LIB-02' => [false, false, false, true, true],
+            'U-LOG-02' => [false, false, false, true, true],
+        ];
+        foreach ($expected as $id => $runs) {
+            $rule = $registry->find($id);
+            self::assertNotNull($rule);
+            self::assertSame($runs, array_map(
+                static fn (string $version): bool => MagentoVersion::parse($version)?->has($rule->changedIn) === true,
+                $versions,
+            ), $id);
+        }
+    }
+
     public function testInstalledVersionFromTheProject(): void
     {
         $project = sys_get_temp_dir() . '/mpr-version-' . bin2hex(random_bytes(4));

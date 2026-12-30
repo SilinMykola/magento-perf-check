@@ -794,7 +794,7 @@ final class AnalysisIntegrityTest extends TestCase
         );
         self::assertCount(1, $scriptNotices($report), 'the scripts are read by default');
 
-        file_put_contents($project . '/magento-perf-check.neon', "magentoPerf:\n    rules:\n        J-DEP-01:\n            enabled: false\n");
+        file_put_contents($project . '/magento-perf-check.neon', "magentoPerf:\n    rules:\n        J-DEP-01:\n            enabled: false\n        U-JS-01:\n            enabled: false\n");
         [, $stdout] = $this->runCommand($project, ['--format=json']);
         $report = json_decode($stdout, true);
         self::assertIsArray($report);
@@ -1266,20 +1266,18 @@ final class AnalysisIntegrityTest extends TestCase
 
     public function testExperimentalUpgradeRuleIsOffAtItsVersion(): void
     {
-        $stubs = (string) realpath(__DIR__ . '/../PhpStan/Stubs');
         $project = $this->project([
-            'vendor/autoload.php' => sprintf("<?php\nrequire_once %s;\n", var_export($stubs . '/monolog.php', true)),
+            'vendor/autoload.php' => "<?php\n",
             'vendor/magento/magento2-base/composer.json' => '{"name": "magento/magento2-base", "version": "2.4.9"}',
             'app/code/Acme/Demo/etc/module.xml' => self::MODULE_XML,
             'app/code/Acme/Demo/Model/Sync.php' => "<?php\nnamespace Acme\\Demo\\Model;\nclass Sync\n{\n"
-                . "    public function __construct(private \\Monolog\\Logger \$logger)\n    {\n    }\n\n"
-                . "    public function run(): void\n    {\n        \$this->logger->addInfo('synced');\n    }\n}\n",
-            'on.neon' => "magentoPerf:\n    rules:\n        U-LOG-01:\n            enabled: true\n",
+                . "    public function run(): string\n    {\n        return \\Laminas\\Mime\\Mime::ENCODING_BASE64;\n    }\n}\n",
+            'on.neon' => "magentoPerf:\n    rules:\n        U-LIB-02:\n            enabled: true\n",
         ]);
 
-        // U-LOG-01 is experimental: the installed 2.4.9 has its change, and it still runs only when enabled.
+        // U-LIB-02 is experimental: the installed 2.4.9 has its change, and it still runs only when enabled.
         self::assertSame([], $this->ruleIds($project));
-        self::assertSame(['U-LOG-01'], $this->ruleIds($project, ['--config=' . $project . '/on.neon']));
+        self::assertSame(['U-LIB-02'], $this->ruleIds($project, ['--config=' . $project . '/on.neon']));
 
         // On 2.4.3 the rule does not run: the skip is named only when the configuration enables it.
         $this->write($project . '/vendor/magento/magento2-base/composer.json', '{"name": "magento/magento2-base", "version": "2.4.3"}');

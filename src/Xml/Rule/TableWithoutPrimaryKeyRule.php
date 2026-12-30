@@ -40,7 +40,7 @@ final class TableWithoutPrimaryKeyRule implements XmlRule
         $findings = [];
         foreach (XPath::elements($document, '/schema/table') as $table) {
             $name = $table->getAttribute('name');
-            if ($table->getAttribute('disabled') === 'true' || $this->index->tableHasPrimaryKey($name)) {
+            if (XPath::isDisabled($table) || $this->index->tableHasPrimaryKey($name)) {
                 continue;
             }
             $findings[] = new Finding(self::ID, Severity::Error, $file->relativePath, $table->getLineNo(), sprintf(

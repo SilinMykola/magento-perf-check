@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Severity | `error` |
-| Status | experimental, off by default: [calibration round 18](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/calibration/round-18.md) found 5 findings, all correct (fewer than 10: insufficient data). Enable it with `enabled: true` in `magento-perf-check.neon` |
+| Status | default set: [calibration round 23](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/calibration/round-23.md), with rounds 18 and 22, graded 26 findings, all correct |
 | Analyzer | XML analyzer, storefront and admin scripts ([ADR 12](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/adr/0012-script-code-and-admin-scripts.md)) |
 | Upgrade rule | for Magento 2.4.6: runs when the installed version or `--target-version` is 2.4.6 or newer ([configuration](../configuration.md#upgrade-rules)) |
 | Protects | compatibility ([ADR 8](https://github.com/SilinMykola/magento-perf-check/blob/main/docs/adr/0008-scope-beyond-performance.md)) |

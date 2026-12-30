@@ -27,7 +27,7 @@
     </type>
     <type name="Magento\Framework\View\Element\AbstractBlock">
         <plugin name="acme_disabled" type="Acme\Render\Disabled" disabled="true"/>
-        <plugin name="acme_disabled_elsewhere" disabled="true"/>
+        <plugin name="acme_disabled_elsewhere" disabled="1"/>
     </type>
     <type name="Magento\Framework\Console\CommandListInterface">
         <arguments>

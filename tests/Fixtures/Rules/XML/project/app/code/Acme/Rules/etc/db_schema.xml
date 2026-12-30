@@ -47,4 +47,54 @@
     <table name="acme_audit" resource="default">
         <column xsi:type="text" name="note"/>
     </table>
+    <table name="acme_link" resource="default">
+        <column xsi:type="int" name="post_id" nullable="false"/>
+        <column xsi:type="int" name="tag_id" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="post_id"/>
+            <column name="tag_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="ACME_LINK_TAG" table="acme_link" column="tag_id" referenceTable="acme_tag" referenceColumn="tag_id" onDelete="CASCADE"/>
+        <index referenceId="ACME_LINK_POST" indexType="btree">
+            <column name="post_id"/>
+        </index>
+        <index referenceId="ACME_LINK_TAG" indexType="btree">
+            <column name="tag_id"/>
+        </index>
+        <index referenceId="ACME_LINK_POST_TEXT" indexType="fulltext">
+            <column name="post_id"/>
+        </index>
+        <index referenceId="ACME_LINK_POST_OFF" indexType="btree" disabled="true">
+            <column name="post_id"/>
+        </index>
+    </table>
+    <table name="acme_twins" resource="default">
+        <column xsi:type="int" name="post_id" nullable="false"/>
+        <column xsi:type="int" name="tag_id" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="post_id"/>
+            <column name="tag_id"/>
+        </constraint>
+        <!-- X-DB-02 reports the second of the two, X-DB-03 the one that stays. -->
+        <index referenceId="ACME_TWINS_POST" indexType="btree">
+            <column name="post_id"/>
+        </index>
+        <index referenceId="ACME_TWINS_POST_AGAIN" indexType="btree">
+            <column name="post_id"/>
+        </index>
+        <index referenceId="ACME_TWINS_TAG_OFF" indexType="btree" disabled="1">
+            <column name="tag_id"/>
+        </index>
+        <index referenceId="ACME_TWINS_TAG" indexType="btree">
+            <column name="tag_id"/>
+        </index>
+        <index referenceId="ACME_TWINS_TAG_POST_OFF" indexType="btree" disabled="1">
+            <column name="tag_id"/>
+            <column name="post_id"/>
+        </index>
+    </table>
+    <!-- Dropped: no primary key is missed. -->
+    <table name="acme_dropped" resource="default" disabled="1">
+        <column xsi:type="text" name="note"/>
+    </table>
 </schema>
