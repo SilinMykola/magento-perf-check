@@ -5,6 +5,9 @@
             <block class="Magento\Framework\View\Element\Template" name="acme.pay.tracking" template="Acme_Pay::tracking.phtml"/>
             <block class="Magento\Framework\View\Element\Template" name="acme.pay.chat" template="Acme_Pay::chat.phtml"/>
         </referenceContainer>
+        <referenceContainer name="content">
+            <block class="Magento\Framework\View\Element\Template" name="authentication-popup" template="Acme_Pay::popup.phtml"/>
+        </referenceContainer>
         <referenceContainer name="footer">
             <block class="Magento\Framework\View\Element\Template" name="acme.pay.footer" template="Acme_Pay::footer.phtml"/>
         </referenceContainer>

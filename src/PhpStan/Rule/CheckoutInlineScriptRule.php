@@ -14,9 +14,10 @@ use Silin\MagentoPerfCheck\PhpStan\TemplateMarkup;
 use Silin\MagentoPerfCheck\Project\ProjectIndex;
 
 /**
- * U-CSP-01: an inline <script> without a nonce in a template that layouts place on the storefront checkout page.
- * From Magento 2.4.7 the Content Security Policy of that page is enforced and has no 'unsafe-inline' for scripts,
- * so the browser does not run the script.
+ * U-CSP-01 and U-CSP-02: an inline <script> without a nonce in a template that layouts place on the storefront
+ * checkout page. From Magento 2.4.7 the Content Security Policy of that page is enforced and has no 'unsafe-inline'
+ * for scripts, so the browser does not run the script. U-CSP-01 is a template that checkout_index_index places,
+ * U-CSP-02 one that default.xml puts on every page.
  *
  * @implements Rule<FileNode>
  */
@@ -24,6 +25,8 @@ final class CheckoutInlineScriptRule implements Rule
 {
     public const ID = 'U-CSP-01';
     public const IDENTIFIER = 'magentoPerf.checkoutInlineScript';
+    public const SITE_WIDE_ID = 'U-CSP-02';
+    public const SITE_WIDE_IDENTIFIER = 'magentoPerf.siteWideInlineScriptOnCheckout';
 
     public function __construct(private readonly ProjectIndexProvider $projectIndex)
     {
@@ -36,14 +39,20 @@ final class CheckoutInlineScriptRule implements Rule
 
     public function processNode(Node $node, Scope $scope): array
     {
+        $index = $this->projectIndex->get();
+        $siteWide = $index->checkoutPlacement($scope->getFile()) === 'site';
         $errors = [];
-        foreach (self::blockedScriptLines($scope->getFile(), $this->projectIndex->get()) as $line) {
+        foreach (self::blockedScriptLines($scope->getFile(), $index) as $line) {
             $errors[] = RuleErrorBuilder::message(sprintf(
-                '[%s] Inline <script> in a template of the checkout page. From Magento 2.4.7 the Content Security Policy of that page '
-                . 'is enforced without \'unsafe-inline\', so the browser does not run this script. Render it with $secureRenderer->renderTag(), '
-                . 'which adds the nonce.',
-                self::ID,
-            ))->identifier(self::IDENTIFIER)->line($line)->build();
+                $siteWide
+                    ? '[%s] Inline <script> in a template that default.xml also puts on the checkout page. From Magento 2.4.7 the Content '
+                        . 'Security Policy of that page is enforced without \'unsafe-inline\', so the browser does not run this script there. '
+                        . 'Render it with $secureRenderer->renderTag(), which adds the nonce, or remove the block from the checkout page.'
+                    : '[%s] Inline <script> in a template of the checkout page. From Magento 2.4.7 the Content Security Policy of that page '
+                        . 'is enforced without \'unsafe-inline\', so the browser does not run this script. Render it with '
+                        . '$secureRenderer->renderTag(), which adds the nonce.',
+                $siteWide ? self::SITE_WIDE_ID : self::ID,
+            ))->identifier($siteWide ? self::SITE_WIDE_IDENTIFIER : self::IDENTIFIER)->line($line)->build();
         }
 
         return $errors;

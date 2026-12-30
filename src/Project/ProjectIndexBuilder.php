@@ -21,7 +21,7 @@ final class ProjectIndexBuilder
 
     /** Indexed files, relative to a module's etc/ directory; * is one area directory. */
     /** Part of the cache key: raise it when the same files start to give a different index. */
-    private const INDEX_VERSION = 12;
+    private const INDEX_VERSION = 13;
 
     private const MODULE_CONFIG = 'app/etc/config.php';
 
@@ -324,7 +324,7 @@ final class ProjectIndexBuilder
      *
      * @param array<string, string> $modules
      * @param list<string> $layouts
-     * @return array{array<string, list<string>>, array<string, true>, array<string, true>, bool, array<string, true>}
+     * @return array{array<string, list<string>>, array<string, true>, array<string, string>, bool, array<string, true>}
      */
     private function layoutPlacements(string $projectRoot, array $modules, array $layouts): array
     {
@@ -414,6 +414,12 @@ final class ProjectIndexBuilder
     private const CHECKOUT_HANDLE = 'checkout_index_index';
 
     /**
+     * What Magento_Checkout's checkout_index_index.xml removes at 2.4.9. A project on a release whose layout does not
+     * remove them yet gets this layout with the upgrade.
+     */
+    private const CHECKOUT_REMOVES = ['page.messages' => true, 'authentication-popup' => true];
+
+    /**
      * Containers of Magento's "empty" and "checkout" page layouts and of Magento_Theme's default.xml that the
      * checkout page keeps. The header and footer containers belong to the 1column layout and are not on it.
      */
@@ -479,15 +485,15 @@ final class ProjectIndexBuilder
 
     /**
      * The files of the templates on the checkout page: in the module, and in every frontend theme that overrides the
-     * template. A template is on the page when checkout_index_index or a handle it includes places it, or when
-     * default (or a handle it includes) places it in a container that the checkout page keeps. One that the
-     * checkout handles remove or hide, by its block or by an element around it, is not.
+     * template. A template is on the page when checkout_index_index or a handle it includes places it ("page"), or
+     * when default (or a handle it includes) places it in a container that the checkout page keeps ("site"). One
+     * that the checkout handles remove or hide, by its block or by an element around it, is not.
      *
      * @param array<string, string> $modules
      * @param array<string, list<array{template: string, names: list<string>}>> $templates by handle
      * @param array<string, array<string, true>> $updates handle => handles it includes
      * @param array<string, array<string, true>> $hiddenNames handle => names it removes or hides
-     * @return array<string, true> real paths
+     * @return array<string, string> real path => "page" or "site"
      */
     private static function checkoutTemplateFiles(string $projectRoot, array $modules, array $templates, array $updates, array $hiddenNames): array
     {
@@ -504,12 +510,12 @@ final class ProjectIndexBuilder
             return array_map('strval', array_keys($handles));
         };
         $checkout = $closure(self::CHECKOUT_HANDLE);
-        $hidden = [];
+        $hidden = self::CHECKOUT_REMOVES;
         foreach ($checkout as $handle) {
             $hidden += $hiddenNames[$handle] ?? [];
         }
         $placed = [];
-        foreach ([[$checkout, false], [$closure('default'), true]] as [$handles, $keptContainersOnly]) {
+        foreach ([[$closure('default'), true], [$checkout, false]] as [$handles, $keptContainersOnly]) {
             foreach ($handles as $handle) {
                 foreach ($templates[$handle] ?? [] as ['template' => $template, 'names' => $names]) {
                     if (array_intersect_key(array_flip($names), $hidden) !== []
@@ -517,7 +523,7 @@ final class ProjectIndexBuilder
                     ) {
                         continue;
                     }
-                    $placed[$template] = true;
+                    $placed[$template] = $keptContainersOnly ? 'site' : 'page';
                 }
             }
         }
@@ -530,7 +536,7 @@ final class ProjectIndexBuilder
             $roots[$module][] = $root;
         }
         $files = [];
-        foreach (array_keys($placed) as $template) {
+        foreach ($placed as $template => $by) {
             [$module, $path] = explode('::', (string) $template, 2);
             $candidates = array_map(static fn (string $theme): string => $theme . '/' . $module . '/templates/' . $path, $themes);
             foreach ($roots[$module] ?? [] as $root) {
@@ -540,7 +546,7 @@ final class ProjectIndexBuilder
             foreach ($candidates as $candidate) {
                 $real = realpath($candidate);
                 if ($real !== false) {
-                    $files[$real] = true;
+                    $files[$real] = $by;
                 }
             }
         }
@@ -600,7 +606,7 @@ final class ProjectIndexBuilder
 
     /**
      * @param list<array{path: string, module: string, area: string, name: string}> $files
-     * @param array{array<string, list<string>>, array<string, true>, array<string, true>, bool, array<string, true>} $layout
+     * @param array{array<string, list<string>>, array<string, true>, array<string, string>, bool, array<string, true>} $layout
      */
     private function index(int $moduleCount, array $files, array $layout = [[], [], [], false, []]): ProjectIndex
     {

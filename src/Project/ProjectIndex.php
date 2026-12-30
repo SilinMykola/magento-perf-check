@@ -26,7 +26,7 @@ final class ProjectIndex
      * @param array<string, list<string>> $layoutPlacements block or view model class, as written => frontend layout handles that name it
      * @param array<string, true> $uncacheableHandles handles of $layoutPlacements that no cacheable page uses
      * @param array<string, list<list<string>>> $uniqueKeys table => columns of each primary and unique constraint, lower case, for every table db_schema.xml declares
-     * @param array<string, true> $checkoutTemplates real paths of the templates that frontend layouts place on checkout_index_index
+     * @param array<string, string> $checkoutTemplates real path of each template on the checkout page => "page" when checkout_index_index places it, "site" when default does
      * @param bool $checkoutCspReportOnly a module's config.xml switches the checkout page's CSP to report-only
      * @param array<string, true> $cspScriptHashes Base64 sha256 hashes that csp_whitelist.xml files allow for scripts
      */
@@ -81,9 +81,18 @@ final class ProjectIndex
      */
     public function isCheckoutTemplate(string $file): bool
     {
+        return $this->checkoutPlacement($file) !== null;
+    }
+
+    /**
+     * "page" when checkout_index_index or a handle it includes places the template, "site" when only default (or a
+     * handle it includes) does, in a container the checkout page keeps; null when the template is not on the page.
+     */
+    public function checkoutPlacement(string $file): ?string
+    {
         $real = realpath($file);
 
-        return isset($this->checkoutTemplates[$real !== false ? $real : $file]);
+        return $this->checkoutTemplates[$real !== false ? $real : $file] ?? null;
     }
 
     /** Whether a csp_whitelist.xml allows an inline script with this content by its sha256 hash. */
@@ -250,7 +259,7 @@ final class ProjectIndex
      */
     public static function fromArray(array $data): self
     {
-        /** @var array{moduleCount: int, proxyArguments: array<string, array<string, true>>, pluginClasses: array<string, true>, observers: array<string, list<array{class: string, area: string, module: string}>>, mviewViews: array<string, true>, tablesWithPrimaryKey: array<string, true>, listFieldResolvers: array<string, string>, pluginTargets: array<string, list<string>>, consoleCommands: array<string, true>, cronJobs: array<string, true>, webapiMethods: array<string, list<string>>, webapiPreferences: array<string, list<string>>, layoutPlacements: array<string, list<string>>, uncacheableHandles: array<string, true>, uniqueKeys: array<string, list<list<string>>>, checkoutTemplates: array<string, true>, checkoutCspReportOnly: bool, cspScriptHashes: array<string, true>} $data */
+        /** @var array{moduleCount: int, proxyArguments: array<string, array<string, true>>, pluginClasses: array<string, true>, observers: array<string, list<array{class: string, area: string, module: string}>>, mviewViews: array<string, true>, tablesWithPrimaryKey: array<string, true>, listFieldResolvers: array<string, string>, pluginTargets: array<string, list<string>>, consoleCommands: array<string, true>, cronJobs: array<string, true>, webapiMethods: array<string, list<string>>, webapiPreferences: array<string, list<string>>, layoutPlacements: array<string, list<string>>, uncacheableHandles: array<string, true>, uniqueKeys: array<string, list<list<string>>>, checkoutTemplates: array<string, string>, checkoutCspReportOnly: bool, cspScriptHashes: array<string, true>} $data */
         return new self(
             $data['moduleCount'],
             $data['proxyArguments'],

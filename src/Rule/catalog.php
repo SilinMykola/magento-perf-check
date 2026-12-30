@@ -370,4 +370,9 @@ return [
         $a('https://experienceleague.adobe.com/en/docs/commerce-operations/release/notes/magento-open-source/2-4-7', '2.4.7, Security enhancements: the default CSP configuration for payment pages in the storefront and Admin is now restrict mode, which "might block existing inline scripts on payment pages".'),
         $b('app/code/Magento/Checkout/etc/config.xml#L60-L74', 'csp/mode/storefront_checkout_index_index/report_only is 0 and scripts/inline is 0; event_handlers stays 1.'),
     ], ['magentoPerf.checkoutInlineScript' => null], ['2.4.7']),
+    new RuleDefinition('U-CSP-02', 'Inline script without a nonce in a template that default.xml also puts on the checkout page (Magento 2.4.7, enforced CSP)', Severity::Warning, RuleStatus::Experimental, [
+        $a('https://developer.adobe.com/commerce/php/development/security/content-security-policies/', 'Default configuration: "CSP is configured in restrict-mode by default for payment pages"; the header has no unsafe-inline in script-src there. Inline scripts need SecureHtmlRenderer, a nonce or a whitelisted hash.'),
+        $a('https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-25030', 'Adobe names a Google Tag Manager tag and inline JavaScript of the theme as common scripts that stop on the checkout page of 2.4.7.'),
+        $b('app/code/Magento/Theme/view/base/page_layout/empty.xml#L9-L22', 'The containers of the page layout that the checkout layout extends: after.body.start, main, before.body.end and the others; header.container and footer-container are in 1column.xml only.'),
+    ], ['magentoPerf.siteWideInlineScriptOnCheckout' => null], ['2.4.7']),
 ];

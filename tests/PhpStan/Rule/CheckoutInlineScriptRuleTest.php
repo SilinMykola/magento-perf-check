@@ -17,6 +17,10 @@ final class CheckoutInlineScriptRuleTest extends RuleTestCase
     private const MESSAGE = '[U-CSP-01] Inline <script> in a template of the checkout page. From Magento 2.4.7 the Content Security Policy of that page '
         . 'is enforced without \'unsafe-inline\', so the browser does not run this script. Render it with $secureRenderer->renderTag(), which adds the nonce.';
 
+    private const SITE_WIDE = '[U-CSP-02] Inline <script> in a template that default.xml also puts on the checkout page. From Magento 2.4.7 the Content '
+        . 'Security Policy of that page is enforced without \'unsafe-inline\', so the browser does not run this script there. '
+        . 'Render it with $secureRenderer->renderTag(), which adds the nonce, or remove the block from the checkout page.';
+
     private const PROJECT = __DIR__ . '/../Fixtures/csp-checkout';
     private const TEMPLATES = self::PROJECT . '/app/code/Acme/Pay/view/frontend/templates/';
 
@@ -52,17 +56,20 @@ final class CheckoutInlineScriptRuleTest extends RuleTestCase
 
     public function testDefaultHandlePlacesATemplateInAContainerTheCheckoutKeeps(): void
     {
-        $this->analyse([self::TEMPLATES . 'tracking.phtml'], [[self::MESSAGE, 1]]);
+        $this->analyse([self::TEMPLATES . 'tracking.phtml'], [[self::SITE_WIDE, 1]]);
         // The theme's copy of the template is the one that renders.
-        $this->analyse([self::PROJECT . '/app/design/frontend/Acme/shop/Acme_Pay/templates/tracking.phtml'], [[self::MESSAGE, 1]]);
+        $this->analyse([self::PROJECT . '/app/design/frontend/Acme/shop/Acme_Pay/templates/tracking.phtml'], [[self::SITE_WIDE, 1]]);
     }
 
     public function testTemplatesThatAreNotOnTheCheckoutPage(): void
     {
-        // In the footer, which the checkout layout does not have; removed by checkout_index_index; on the product page only; in no layout.
+        // In the footer, which the checkout layout does not have; removed by this project's checkout_index_index; in the
+        // block that Magento_Checkout removes there, also when the installed Magento is not in the project or does not
+        // remove it yet; on the product page only; in no layout.
         $this->analyse([
             self::TEMPLATES . 'footer.phtml',
             self::TEMPLATES . 'chat.phtml',
+            self::TEMPLATES . 'popup.phtml',
             self::TEMPLATES . 'product.phtml',
             self::PROJECT . '/app/design/frontend/Acme/shop/Acme_Pay/templates/unplaced.phtml',
         ], []);
